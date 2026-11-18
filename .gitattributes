@@ -1,0 +1,4 @@
+* text=auto eol=lf
+
+# O snapshot é conferido contra o manifesto e precisa chegar byte a byte igual em qualquer máquina.
+dados/** -text

@@ -1,0 +1,25 @@
+{
+  "name": "nexo-cockpit",
+  "version": "0.1.0",
+  "description": "Portal local que reúne painéis, um agente sobre os dados, administração e monitoramento da carga, sobre uma base comercial sintética.",
+  "private": true,
+  "license": "MIT",
+  "author": "Matheus Belmonte",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env servidor/index.js",
+    "carregar": "node --env-file-if-exists=.env scripts/carregar.js",
+    "restaurar-demo": "node --env-file-if-exists=.env scripts/restaurar-demo.js",
+    "atualizar-snapshot": "node scripts/atualizar-snapshot.js",
+    "test": "node --test \"testes/**/*.test.js\""
+  },
+  "dependencies": {
+    "@duckdb/node-api": "1.4.5-r.1",
+    "compression": "1.8.2",
+    "express": "5.3.0",
+    "helmet": "8.3.0"
+  }
+}

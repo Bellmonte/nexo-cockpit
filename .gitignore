@@ -1,0 +1,22 @@
+# Dependências
+node_modules/
+
+# Configuração local: o .env guarda a chave do provedor e nunca entra no repositório
+.env
+.env.*
+!.env.example
+
+# Dados de execução: base da aplicação, arquivos analíticos e o que o portal gravar em disco
+var/
+*.duckdb
+*.duckdb.wal
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+
+# Resíduos
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
