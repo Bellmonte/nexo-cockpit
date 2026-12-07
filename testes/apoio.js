@@ -75,7 +75,7 @@ export async function contarLinhas(conexao, tabela) {
 // dados na raiz temporária. Devolve o endereço e uma função para derrubar tudo.
 export async function subirPortal(raiz, env = {}, opcoes = {}) {
   const ctx = criarContextoTeste(raiz, env, opcoes);
-  const app = criarApp({ ...ctx, raiz: RAIZ_PROJETO });
+  const app = criarApp({ ...ctx, raiz: RAIZ_PROJETO, agente: opcoes.agente });
   const servidor = await new Promise((ok) => {
     const s = app.listen(0, '127.0.0.1', () => ok(s));
   });

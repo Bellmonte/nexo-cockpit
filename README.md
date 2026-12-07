@@ -29,15 +29,17 @@ desfazer. A Administração, só do administrador, cria usuários, muda o perfil
 o log de acesso com filtro por evento, usuário e período, e lista os feedbacks dados às respostas do
 agente, que começam a aparecer quando o agente entrar. A página Power BI, de analista e
 administrador, documenta os dois modos de incorporar um relatório e o que cada um exige do cliente,
-sem carregar relatório nem chamar a Microsoft. O agente já tem a tela de pé, com um aviso de
-construção no lugar do conteúdo, e as seções correspondentes deste README estão marcadas como em
+sem carregar relatório nem chamar a Microsoft. O agente sobre os dados já funciona no servidor, com
+a consulta somente leitura e a resposta transmitida aos poucos; a tela dele, com a resposta, a consulta
+e o voto, entra na próxima versão, e as seções correspondentes deste README estão marcadas como em
 construção.
 
 ## Pré-requisitos
 
 - **Node.js 24 LTS** (o `npm` vem junto). Confira com `node --version`.
 - **Git**, para clonar o repositório.
-- Nenhuma chave, conta ou serviço externo. O portal sobe e carrega a base sem internet.
+- Nenhuma chave, conta ou serviço externo para subir. O portal sobe e carrega a base sem internet; só o
+  agente sobre os dados precisa de um provedor de modelo e da chave dele (ver "Agente sobre os dados").
 
 Testado no Windows 11. Linux e macOS usam os mesmos comandos, mas ainda não foram conferidos numa
 máquina limpa.
@@ -56,8 +58,7 @@ portal abre na Visão geral, com a data de corte e a origem da base carregada lo
 Na primeira subida o servidor carrega o snapshot, o que leva poucos segundos.
 
 Sem arquivo `.env`, o Node escreve no terminal que não o encontrou e segue com os valores padrão.
-Para mudar porta, modo da base ou, mais adiante, configurar o agente, copie o modelo e preencha só o
-que quiser:
+Para mudar porta, modo da base ou configurar o agente, copie o modelo e preencha só o que quiser:
 
 ```bash
 cp .env.example .env        # no Prompt de Comando do Windows: copy .env.example .env
@@ -233,6 +234,14 @@ são copiados para `dados/snapshot/comercial/`.
   para analista e administrador; nenhum quadro, script ou endereço de origem externa na página; a
   política de segurança de conteúdo com `frame-src 'none'` também nela; 403 com evento no log para o
   gestor, na página e na API; e as mesmas variáveis na página e em `docs/powerbi-embed.md`;
+- **agente**: contra um provedor falso local no formato da OpenAI, sem rede e sem chave real, a
+  resposta token a token sem compressão, a etapa e a consulta de cada ferramenta, o resultado de
+  ferramenta como dado mesmo quando o texto da base parece uma ordem, o erro de ferramenta devolvido ao
+  modelo, o teto de voltas, o histórico da sessão, o registro da resposta para o voto, cada classe de
+  erro do provedor, o tempo esgotado antes e no meio da resposta, o keepalive, uma pergunta por vez, a
+  conexão fechada no meio, o estado sem chave e a chave que nunca aparece em resposta nem em log;
+- **SQL do agente**: só uma instrução `SELECT`, recusa de escrita, de comando e de arquivo externo,
+  corte de 201, 200 e 30 linhas, interrupção pelo tempo limite e a ferramenta de status;
 - **painéis**: sem filtro, os totais da Visão geral batem com as somas do manifesto, com diferença
   máxima de R$ 0,01, e cada visual dos dois painéis soma o mesmo total; filtro de período relativo,
   ano, região e personalizado aplicado a todos os visuais, com recusa do filtro inválido; data de
@@ -243,7 +252,7 @@ são copiados para `dados/snapshot/comercial/`.
 
 | Pasta | O que guarda |
 |---|---|
-| `servidor/` | aplicação Express: `rotas/`, `middleware/`, `acesso/` (matriz de acesso e regra por endereço), `paginas/` (moldura comum e conteúdo de cada tela), `paineis/` (filtro e agregações dos painéis), `base-analitica/` (carga, origens snapshot e feed, regras de status e leitura do DuckDB), `tarefas/` (agendador da carga) e `app-db/` (base da aplicação em `node:sqlite`) |
+| `servidor/` | aplicação Express: `rotas/`, `middleware/`, `acesso/` (matriz de acesso e regra por endereço), `paginas/` (moldura comum e conteúdo de cada tela), `paineis/` (filtro e agregações dos painéis), `base-analitica/` (carga, origens snapshot e feed, regras de status e leitura do DuckDB), `tarefas/` (agendador da carga), `agente/` (provedor, laço, ferramentas, prompt e memória da conversa) e `app-db/` (base da aplicação em `node:sqlite`) |
 | `publico/` | arquivos servidos a qualquer visitante, sem etapa de build: estilos, fontes, ícones e scripts das telas abertas a todos os perfis |
 | `restrito/` | scripts de área restrita, que o servidor só entrega a quem tem o perfil |
 | `dados/snapshot/comercial/` | os seis CSVs, o manifesto e o aviso de dado fictício |
@@ -253,9 +262,41 @@ são copiados para `dados/snapshot/comercial/`.
 
 ## Agente sobre os dados
 
-Em construção. O agente vai responder em linguagem natural consultando a base por SQL somente
-leitura, com a consulta e as linhas exibidas junto da resposta. Provedor e modelo serão escolhidos
-por variável de ambiente, e sem chave o resto do portal funciona normalmente.
+O agente responde em linguagem natural sobre a base comercial. Ele tem duas ferramentas: uma consulta
+SQL somente leitura sobre a base analítica e o status da atualização da base. A resposta é transmitida
+aos poucos, e cada etapa, a consulta executada e as linhas que ela trouxe chegam junto. A tela do
+agente ainda está em construção; o servidor já atende em `POST /api/agente/perguntar`.
+
+**Configuração.** O agente fala com qualquer provedor que aceite a API de chat no formato da OpenAI,
+pelo SDK oficial `openai`, e nada no código fixa provedor nem modelo. As três variáveis abaixo vão no
+`.env` do servidor; sem qualquer uma delas, a área do agente avisa que ele não está configurado e o
+resto do portal funciona normalmente.
+
+| Variável | O que é |
+|---|---|
+| `LLM_BASE_URL` | endereço da API do provedor, em http ou https |
+| `LLM_MODELO` | nome do modelo, como o provedor o escreve |
+| `LLM_CHAVE` | a chave de quem roda o portal; só o servidor a usa, e ela nunca vai para o navegador, para o log nem para mensagem de erro |
+
+O caminho documentado é o GitHub Models, gratuito dentro dos limites dele, pelo mesmo modo compatível.
+O endereço da API, o nome dos modelos do catálogo, a permissão que o token do GitHub precisa ter e os
+limites de uso do plano gratuito ficam a conferir na documentação do GitHub Models antes de configurar.
+Qualquer outro provedor com API compatível, inclusive a própria OpenAI, entra trocando as três
+variáveis.
+
+**Travas da consulta.** A base analítica é aberta só para leitura, sem acesso a arquivo fora dela e
+com a configuração travada. Por cima disso, a ferramenta aceita uma instrução por chamada e só
+`SELECT`, interrompe a consulta que passa de 10 segundos, lê no máximo 201 linhas, mostra 200 e manda
+ao modelo até 30, com aviso quando o resultado foi cortado. O que volta das ferramentas entra no
+contexto do modelo como dado, e o prompt diz que nunca é instrução. Pedido de alteração de dado é
+recusado, e sem a informação a resposta diz que não sabe, sem número.
+
+**Provedor.** O servidor espera até 10 segundos para o provedor começar a responder, até 30 segundos
+sem nenhum pedaço novo e até 120 segundos no total. Limite de uso, chave recusada, demora e
+instabilidade viram uma mensagem em português, e a pergunta pode ser reenviada. A conversa dura a
+sessão: o histórico recente volta ao modelo a cada pergunta, e cada resposta ganha um identificador
+dado pelo servidor e fica guardada em memória, com pergunta, resposta, consulta e modelo, até a
+sessão acabar ou o servidor reiniciar.
 
 ## Power BI
 

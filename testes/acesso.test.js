@@ -111,7 +111,8 @@ test('na API, cada perfil passa pela matriz, inclusive em rota que ainda não ex
     { caminho: '/api/monitoramento/inexistente', metodo: 'POST', area: 'monitoramento_atualizar' },
     // Os painéis já existem (bloco 5); a matriz é conferida numa rota do mesmo prefixo que não existe.
     { caminho: '/api/paineis/inexistente', metodo: 'GET', area: 'paineis' },
-    { caminho: '/api/agente/perguntar', metodo: 'POST', area: 'agente' },
+    // O agente já existe (bloco 2); a matriz é conferida numa rota do mesmo prefixo que não existe.
+    { caminho: '/api/agente/inexistente', metodo: 'POST', area: 'agente' },
     // As notificações já existem (bloco 7); a matriz é conferida numa rota do mesmo prefixo que não existe.
     { caminho: '/api/notificacoes/inexistente', metodo: 'GET', area: 'notificacoes' },
   ];

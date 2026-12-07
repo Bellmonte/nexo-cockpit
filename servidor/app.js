@@ -6,6 +6,7 @@ import { servirEstaticos } from './estaticos.js';
 import { carregarSessao, protegerApi } from './middleware/acesso.js';
 import { naoEncontrado, tratarErro } from './middleware/erros.js';
 import { rotaAdministracao } from './rotas/administracao.js';
+import { rotaAgente } from './rotas/agente.js';
 import { rotaMonitoramento } from './rotas/monitoramento.js';
 import { rotaNotificacoes } from './rotas/notificacoes.js';
 import { paginaInexistente, rotaPaginas } from './rotas/paginas.js';
@@ -25,7 +26,7 @@ export const DIRETIVAS_CSP = Object.freeze({
   frameAncestors: ["'none'"],
 });
 
-export function criarApp({ appDb, config, carga, agendador, leitor }) {
+export function criarApp({ appDb, config, carga, agendador, leitor, agente = {} }) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -36,6 +37,19 @@ export function criarApp({ appDb, config, carga, agendador, leitor }) {
       strictTransportSecurity: false,
     }),
   );
+
+  // O agente vem antes da compressão: o SSE precisa sair evento a evento, e a compressão seguraria os
+  // pedaços. A sessão e a matriz de acesso valem aqui do mesmo jeito que no resto da API, e o que não
+  // é rota do agente termina aqui mesmo, com 404.
+  app.use(
+    '/api/agente',
+    carregarSessao({ appDb }),
+    protegerApi({ appDb }),
+    rotaAgente({ appDb, config, carga, leitor, opcoes: agente }),
+    naoEncontrado,
+    tratarErro,
+  );
+
   app.use(compression());
 
   // Arquivos públicos (estilo, fonte, ícone e o script das telas abertas a todos) não dependem de

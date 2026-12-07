@@ -56,6 +56,22 @@ function migrar(db) {
   }
 }
 
+// Em algumas disputas pela troca de modo o SQLite responde "database is locked" sem passar pela
+// espera do busy_timeout. A troca é repetida em intervalos curtos, até o mesmo limite de 5 segundos.
+function ativarWal(db, limiteMs = 5000) {
+  const inicio = Date.now();
+  const pausa = new Int32Array(new SharedArrayBuffer(4));
+  for (;;) {
+    try {
+      db.exec('PRAGMA journal_mode = WAL');
+      return;
+    } catch (erro) {
+      if (!/database is locked/i.test(erro?.message ?? '') || Date.now() - inicio > limiteMs) throw erro;
+      Atomics.wait(pausa, 0, 0, 25);
+    }
+  }
+}
+
 // Abre (ou cria) a base da aplicação, aplica as migrações pendentes e semeia os usuários de
 // demonstração na primeira vez.
 export function abrirAppDb(caminhoAbsoluto) {
@@ -64,7 +80,7 @@ export function abrirAppDb(caminhoAbsoluto) {
   // A espera vem antes de tudo: trocar para WAL num banco novo pede trava exclusiva, e sem a espera
   // uma segunda subida simultânea recebe "database is locked" na hora.
   db.exec('PRAGMA busy_timeout = 5000');
-  db.exec('PRAGMA journal_mode = WAL');
+  ativarWal(db);
   db.exec('PRAGMA synchronous = NORMAL');
   db.exec('PRAGMA foreign_keys = ON');
   migrar(db);

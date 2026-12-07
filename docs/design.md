@@ -700,7 +700,7 @@ pergunta, e com o botão "Reenviar pergunta" quando reenviar pode resolver.
 **Sem chave configurada.** A conversa e a caixa de pergunta não aparecem. No lugar, um bloco
 informativo: título "O agente ainda não foi configurado", o texto "O resto do portal funciona
 normalmente. Para ligar o agente:" e três passos numerados: copiar `.env.example` para `.env`;
-preencher `LLM_PROVEDOR`, `LLM_MODELO` e `LLM_CHAVE`; reiniciar com `npm start`. Termina com "A chave
+preencher `LLM_BASE_URL`, `LLM_MODELO` e `LLM_CHAVE`; reiniciar com `npm start`. Termina com "A chave
 fica só no servidor e nunca chega ao navegador." Nenhum valor de variável aparece na tela.
 
 | Estado | O que aparece |

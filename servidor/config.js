@@ -40,12 +40,30 @@ export function lerConfig(env = process.env) {
       toleranciaUtc: horario(env, 'FEED_TOLERANCIA_UTC', '08:00'),
       intervaloMinutos: inteiro(env, 'FEED_INTERVALO_MINUTOS', 60, { min: 5, max: 1440 }),
     }),
-    // O agente ainda está em construção. A chave só é lida aqui e nunca sai do servidor.
-    llm: Object.freeze({
-      provedor: texto(env, 'LLM_PROVEDOR'),
-      modelo: texto(env, 'LLM_MODELO'),
-      chaveConfigurada: texto(env, 'LLM_CHAVE') !== undefined,
-      baseUrl: texto(env, 'LLM_BASE_URL'),
-    }),
+    llm: lerLlm(env),
   });
+}
+
+// Agente: um adaptador só, para qualquer API no formato da OpenAI, e nada fixo no código. Provedor,
+// endereço e modelo vêm das variáveis. A chave fica numa propriedade não enumerável, que não aparece
+// em JSON.stringify nem em console.log do objeto, e só o adaptador a lê.
+export const VARIAVEIS_LLM_OBRIGATORIAS = Object.freeze(['LLM_BASE_URL', 'LLM_MODELO', 'LLM_CHAVE']);
+
+function lerLlm(env) {
+  const faltando = VARIAVEIS_LLM_OBRIGATORIAS.filter((nome) => texto(env, nome) === undefined);
+  // Endereço que não é http nem https conta como não configurado: o portal sobe do mesmo jeito, e o
+  // agente diz qual variável conferir.
+  const bruto = texto(env, 'LLM_BASE_URL');
+  const baseUrl = bruto !== undefined && /^https?:\/\/\S+$/i.test(bruto) ? bruto : undefined;
+  const invalidas = bruto !== undefined && baseUrl === undefined ? ['LLM_BASE_URL'] : [];
+  const llm = {
+    modelo: texto(env, 'LLM_MODELO'),
+    baseUrl,
+    chaveConfigurada: texto(env, 'LLM_CHAVE') !== undefined,
+    configurado: faltando.length === 0 && invalidas.length === 0,
+    faltando: Object.freeze(faltando),
+    invalidas: Object.freeze(invalidas),
+  };
+  Object.defineProperty(llm, 'chave', { value: texto(env, 'LLM_CHAVE'), enumerable: false });
+  return Object.freeze(llm);
 }
