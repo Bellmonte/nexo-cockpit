@@ -354,3 +354,54 @@ a:hover {
   font-weight: var(--peso-semibold);
   text-align: center;
 }
+
+/* Campo de formulário (docs/design.md, seção 7): rótulo visível acima, 44 px, contorno de 3,6:1 e
+   erro abaixo com ícone. Comum aos filtros dos painéis, da administração e ao diálogo de usuário. */
+.campo {
+  min-width: 0;
+}
+
+.campo label {
+  display: block;
+  margin-bottom: var(--espaco-1);
+  color: var(--cor-tinta);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-semibold);
+  line-height: 1.2;
+}
+
+.campo select,
+.campo input {
+  width: 100%;
+  height: var(--alvo-toque);
+  padding: 0 var(--espaco-3);
+  border: 1px solid var(--cor-borda-campo);
+  border-radius: var(--raio-campo);
+  background-color: var(--cor-superficie);
+  color: var(--cor-tinta);
+  font: inherit;
+  font-size: var(--texto-base);
+}
+
+.campo select:hover,
+.campo input:hover {
+  border-color: var(--cor-tinta-secundaria);
+}
+
+.campo select[aria-invalid="true"],
+.campo input[aria-invalid="true"] {
+  border: 2px solid var(--cor-erro);
+}
+
+.erro-campo {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-1);
+  color: var(--cor-erro);
+  font-size: var(--texto-sm);
+}
+
+.erro-campo .icone-pequeno {
+  margin-top: 3px;
+}

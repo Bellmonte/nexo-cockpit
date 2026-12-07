@@ -740,8 +740,12 @@ volta à página 1. Ao trocar de página, o foco vai para o título da lista.
   não muda direto num `select` da linha, porque a seta do teclado num `select` fechado trocaria o
   perfil sem querer.
 - **Desativar** e **Reativar** agem na hora, sem confirmação, porque voltam atrás com um toque, e o
-  aviso flutuante oferece "Desfazer". A exceção é desativar a si mesmo, que pede confirmação no
-  diálogo "Desativar o seu próprio usuário? Você sai do portal na hora."
+  aviso flutuante oferece "Desfazer".
+- **O próprio usuário.** Ninguém desativa a si mesmo: o servidor recusa com 409. Na linha de quem
+  está na sessão, o nome leva "(você)", o botão "Desativar" fica desabilitado com `aria-disabled` e
+  ligado por `aria-describedby` a uma nota em 12 px abaixo do nome: "Este é o seu usuário: ele não pode
+  ser desativado por você." Mudar o próprio perfil continua possível enquanto houver outro
+  administrador ativo, e quem deixa de ser administrador vai para a Visão geral na hora.
 - **Último administrador ativo.** Na linha dele, "Desativar" e "Mudar perfil" ficam desabilitados com
   `aria-disabled`, e uma nota em 12 px abaixo do nome explica: "Último administrador ativo: não pode ser
   desativado nem deixar de ser administrador." Se o servidor recusar mesmo assim, a mesma frase

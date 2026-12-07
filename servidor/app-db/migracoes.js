@@ -111,4 +111,56 @@ export const MIGRACOES = [
       CREATE INDEX notificacoes_por_usuario ON notificacoes (usuario_id, id);
     `,
   },
+  {
+    versao: 5,
+    nome: 'feedbacks',
+    sql: `
+      -- Voto em resposta do agente (RF-31), lido pela administração (RF-37). Um voto por usuário e
+      -- por resposta: a restrição única segura a regra. Perfil, pergunta, resposta, SQL e modelo
+      -- ficam como estavam no momento do voto; momento é o do último voto.
+      --
+      -- Para o bloco 8: pergunta, resposta, SQL e modelo vêm do registro que o servidor guarda da
+      -- resposta, buscado por sessão e resposta_id, nunca do corpo do pedido. Trocar o voto é UPSERT
+      -- em (usuario_id, resposta_id) que atualiza só voto e momento. Desfazer o primeiro voto apaga
+      -- a linha.
+      CREATE TABLE feedbacks (
+        id          INTEGER PRIMARY KEY,
+        resposta_id TEXT    NOT NULL CHECK (length(resposta_id) BETWEEN 1 AND 64),
+        usuario_id  INTEGER NOT NULL REFERENCES usuarios (id) ON DELETE RESTRICT,
+        perfil      TEXT    NOT NULL CHECK (perfil IN ('gestor', 'analista', 'administrador')),
+        voto        TEXT    NOT NULL CHECK (voto IN ('util', 'nao_util')),
+        pergunta    TEXT    NOT NULL,
+        resposta    TEXT    NOT NULL,
+        sql         TEXT,
+        modelo      TEXT,
+        momento     TEXT    NOT NULL,
+        UNIQUE (usuario_id, resposta_id)
+      );
+      CREATE INDEX feedbacks_por_momento ON feedbacks (momento);
+    `,
+  },
+  {
+    versao: 6,
+    nome: 'indice-do-log-e-trava-do-ultimo-administrador',
+    sql: `
+      -- O log da administração filtra por usuário e período.
+      CREATE INDEX log_acesso_por_usuario_momento ON log_acesso (usuario_id, momento);
+
+      -- Nenhuma consulta filtra nem ordena cargas por início: o histórico vai por id.
+      DROP INDEX cargas_por_inicio;
+
+      -- Segunda trava, no banco, para a regra que a aplicação já confere: nenhuma mudança de perfil
+      -- ou de situação deixa o portal sem administrador ativo. Só olha UPDATE, então o DELETE da
+      -- restauração da demonstração passa.
+      CREATE TRIGGER usuarios_ultimo_administrador
+        BEFORE UPDATE OF perfil, ativo ON usuarios
+        WHEN OLD.perfil = 'administrador' AND OLD.ativo = 1
+         AND (NEW.perfil <> 'administrador' OR NEW.ativo <> 1)
+         AND (SELECT count(*) FROM usuarios
+               WHERE perfil = 'administrador' AND ativo = 1 AND id <> OLD.id) = 0
+      BEGIN
+        SELECT RAISE(ABORT, 'ultimo_administrador');
+      END;
+    `,
+  },
 ];

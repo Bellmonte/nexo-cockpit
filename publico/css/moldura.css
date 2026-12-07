@@ -610,3 +610,53 @@
 .faixa-erro .aviso p {
   flex: 1 1 16rem;
 }
+
+/* Abas em forma de link e paginação (docs/design.md, seções 5.6 e 5.8), comuns a Notificações e
+   Administração. */
+.abas {
+  display: flex;
+  gap: var(--espaco-4);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.aba {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  padding: 0 var(--espaco-1);
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-sm);
+  text-decoration: none;
+}
+
+.aba:hover {
+  color: var(--cor-acao);
+}
+
+.aba[aria-current="page"] {
+  border-bottom-color: var(--cor-acao);
+  color: var(--cor-tinta-marca);
+  font-weight: var(--peso-semibold);
+}
+
+.paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-grade);
+}
+
+.paginacao-faixa {
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-sm);
+}
+
+.paginacao-botoes {
+  display: flex;
+  gap: var(--espaco-2);
+}

@@ -22,16 +22,34 @@ export function emTransacao(db, fn) {
   }
 }
 
+// Última versão que este código conhece. Base com migração acima disso foi aberta por um código
+// mais novo, e abrir com este poderia gravar num esquema que ele não entende.
+export const VERSAO_CONHECIDA = Math.max(...MIGRACOES.map((m) => m.versao));
+
+function versaoDaBase(db) {
+  const { versao } = db.prepare('SELECT max(versao) AS versao FROM migracoes').get();
+  return versao === null ? 0 : Number(versao);
+}
+
+// Cada migração roda na própria transação, e a versão é conferida de novo dentro dela: se duas
+// subidas disputarem a mesma base, a segunda espera a trava, vê a migração já aplicada e segue.
 function migrar(db) {
   db.exec(`CREATE TABLE IF NOT EXISTS migracoes (
     versao      INTEGER PRIMARY KEY,
     nome        TEXT NOT NULL,
     aplicada_em TEXT NOT NULL
   )`);
-  const aplicadas = new Set(db.prepare('SELECT versao FROM migracoes').all().map((l) => l.versao));
+  const atual = versaoDaBase(db);
+  if (atual > VERSAO_CONHECIDA) {
+    throw new Error(
+      `A base da aplicação está na migração ${atual}, mais nova que a última que este código conhece (${VERSAO_CONHECIDA}). Atualize o código antes de abrir esta base.`,
+    );
+  }
+  const aplicada = db.prepare('SELECT 1 AS ok FROM migracoes WHERE versao = ?');
   for (const m of MIGRACOES) {
-    if (aplicadas.has(m.versao)) continue;
+    if (aplicada.get(m.versao)) continue;
     emTransacao(db, () => {
+      if (aplicada.get(m.versao)) return;
       db.exec(m.sql);
       db.prepare('INSERT INTO migracoes (versao, nome, aplicada_em) VALUES (?, ?, ?)').run(m.versao, m.nome, agoraIso());
     });

@@ -1,0 +1,53 @@
+    <div class="titulo-pagina">
+      <h1>Administração</h1>
+    </div>
+    <nav class="abas abas-admin" aria-label="Seções da administração">
+      <a class="aba" href="/administracao">Usuários</a>
+      <a class="aba" href="/administracao/log">Log de acesso</a>
+      <a class="aba" href="/administracao/feedbacks" aria-current="page">Feedbacks</a>
+    </nav>
+    <form class="filtros-admin" id="filtros" aria-label="Filtros dos feedbacks" novalidate>
+        <div class="campo">
+          <label for="filtro-voto">Voto</label>
+          <select id="filtro-voto" name="voto">
+            <option value="">Todos</option>
+            <option value="util">Útil</option>
+            <option value="nao_util">Não útil</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="filtro-de">De</label>
+          <input id="filtro-de" name="de" type="date">
+        </div>
+        <div class="campo">
+          <label for="filtro-ate">Até</label>
+          <input id="filtro-ate" name="ate" type="date" aria-describedby="erro-ate">
+        </div>
+        <p class="erro-campo" id="erro-ate" hidden><svg class="icone-pequeno" aria-hidden="true" focusable="false"><use href="/img/icones.svg#erro"></use></svg><span>A data final precisa ser igual ou posterior à inicial.</span></p>
+        <button class="botao botao-secundario limpar" type="button" id="filtro-limpar" aria-disabled="true">Limpar filtros</button>
+    </form>
+    <div class="faixa-erro" id="admin-erro" hidden>
+      <div class="aviso aviso-erro"><svg class="icone-pequeno" aria-hidden="true" focusable="false"><use href="/img/icones.svg#erro"></use></svg><p>Não foi possível carregar os feedbacks.</p><button class="botao botao-secundario" type="button" id="admin-tentar">Tentar de novo</button></div>
+    </div>
+    <section class="bloco admin-bloco" id="admin-bloco" aria-labelledby="lista-titulo" aria-busy="true">
+      <h2 class="lista-titulo" id="lista-titulo" tabindex="-1">Avaliações</h2>
+      <p class="resumo-feedbacks" id="resumo-feedbacks"></p>
+      <p class="so-leitor" id="lista-carregando">Carregando os feedbacks</p>
+      <div class="lista-feedbacks" id="lista-feedbacks">
+        <div class="feedback feedback-esqueleto" aria-hidden="true"><span class="esqueleto esqueleto-etiqueta"></span><span class="esqueleto esqueleto-linha"></span><span class="esqueleto esqueleto-linha curta"></span></div>
+        <div class="feedback feedback-esqueleto" aria-hidden="true"><span class="esqueleto esqueleto-etiqueta"></span><span class="esqueleto esqueleto-linha"></span><span class="esqueleto esqueleto-linha curta"></span></div>
+        <div class="feedback feedback-esqueleto" aria-hidden="true"><span class="esqueleto esqueleto-etiqueta"></span><span class="esqueleto esqueleto-linha"></span><span class="esqueleto esqueleto-linha curta"></span></div>
+      </div>
+      <div class="lista-vazia" id="lista-vazia" hidden>
+        <p id="vazio-texto"></p>
+        <a class="botao botao-secundario" href="/agente" id="vazio-agente" hidden>Abrir o agente</a>
+        <button class="botao botao-secundario" type="button" id="vazio-limpar" hidden>Limpar filtros</button>
+      </div>
+      <nav class="paginacao" id="admin-paginacao" aria-label="Páginas da lista" hidden>
+        <p class="paginacao-faixa" id="paginacao-faixa"></p>
+        <div class="paginacao-botoes">
+          <button class="botao botao-secundario" type="button" id="pagina-anterior">Anterior</button>
+          <button class="botao botao-secundario" type="button" id="pagina-proxima">Próxima</button>
+        </div>
+      </nav>
+    </section>

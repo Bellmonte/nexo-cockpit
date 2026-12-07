@@ -4,7 +4,7 @@
  * Celular primeiro; quebras em 768, 1280 e 1920 px.
  */
 
-/* Linha do título e barra de filtros */
+/* Linha do título e barra de filtros. O campo em si (rótulo, select, erro) é comum e mora em base.css. */
 .titulo-linha {
   display: flex;
   flex-direction: column;
@@ -18,43 +18,10 @@
   margin: 0;
 }
 
-.campo {
-  min-width: 0;
-}
-
-.campo label {
-  display: block;
-  margin-bottom: var(--espaco-1);
-  color: var(--cor-tinta);
-  font-size: var(--texto-sm);
-  font-weight: var(--peso-semibold);
-  line-height: 1.2;
-}
-
-.campo select {
-  width: 100%;
-  height: var(--alvo-toque);
-  padding: 0 var(--espaco-3);
-  border: 1px solid var(--cor-borda-campo);
-  border-radius: var(--raio-campo);
-  background-color: var(--cor-superficie);
-  color: var(--cor-tinta);
-  font: inherit;
-  font-size: var(--texto-base);
-}
-
-.campo select:hover {
-  border-color: var(--cor-tinta-secundaria);
-}
-
 /* Controle fora do padrão: pista de que há filtro ativo, repetida no resumo escrito. */
 .campo select[data-alterado] {
   border-color: var(--cor-acao);
   background-color: var(--cor-acao-fundo);
-}
-
-.campo select[aria-invalid="true"] {
-  border: 2px solid var(--cor-erro);
 }
 
 /* De e Até dividem uma linha; o erro do Até fica logo abaixo do par. */
@@ -62,19 +29,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--espaco-3);
-}
-
-.erro-campo {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--espaco-1);
-  color: var(--cor-erro);
-  font-size: var(--texto-sm);
-}
-
-.erro-campo .icone-pequeno {
-  margin-top: 3px;
 }
 
 .filtros .limpar {

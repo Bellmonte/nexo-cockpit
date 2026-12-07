@@ -103,7 +103,8 @@ test('nas páginas, cada perfil abre o que a matriz libera e recebe 403 no resto
 
 test('na API, cada perfil passa pela matriz, inclusive em rota que ainda não existe', async () => {
   const casos = [
-    { caminho: '/api/administracao/usuarios', metodo: 'GET', area: 'administracao' },
+    // A administração já existe (bloco 9); a matriz é conferida numa rota do mesmo prefixo que não existe.
+    { caminho: '/api/administracao/inexistente', metodo: 'GET', area: 'administracao' },
     { caminho: '/api/power-bi', metodo: 'GET', area: 'power_bi' },
     // O monitoramento já existe (bloco 6); a matriz é conferida em rotas do mesmo prefixo que não existem.
     { caminho: '/api/monitoramento/inexistente', metodo: 'GET', area: 'monitoramento' },

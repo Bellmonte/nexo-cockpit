@@ -45,20 +45,48 @@ export const TELAS = Object.freeze([
     estilos: ['/css/tabela.css', '/css/monitoramento.css'],
   },
   { rota: '/power-bi', arquivo: 'power-bi.html', titulo: 'Power BI', area: 'power_bi', menu: 'power-bi', scripts: [] },
+  // Administração: três abas, cada uma com rota própria (docs/design.md, seção 5.8).
   {
     rota: '/administracao',
-    arquivo: 'administracao.html',
-    titulo: 'Administração',
+    arquivo: 'administracao-usuarios.html',
+    titulo: 'Usuários · Administração',
     area: 'administracao',
     menu: 'administracao',
-    scripts: [],
+    scripts: ['/restrito/js/paginas/administracao-usuarios.js'],
+    estilos: ['/css/tabela.css', '/css/administracao.css'],
+  },
+  {
+    rota: '/administracao/log',
+    arquivo: 'administracao-log.html',
+    titulo: 'Log de acesso · Administração',
+    area: 'administracao',
+    menu: 'administracao',
+    scripts: ['/restrito/js/paginas/administracao-log.js'],
+    estilos: ['/css/tabela.css', '/css/administracao.css'],
+  },
+  {
+    rota: '/administracao/feedbacks',
+    arquivo: 'administracao-feedbacks.html',
+    titulo: 'Feedbacks · Administração',
+    area: 'administracao',
+    menu: 'administracao',
+    scripts: ['/restrito/js/paginas/administracao-feedbacks.js'],
+    estilos: ['/css/administracao.css'],
   },
 ]);
 
 // Arquivos de script de área restrita. O endereço é comparado com esta lista, e nunca usado para
 // montar caminho de arquivo, então não há como pedir outro arquivo por ele.
+const restrito = (arquivo, area) => [`/${arquivo}`, Object.freeze({ arquivo, area })];
+
 export const ARQUIVOS_RESTRITOS = Object.freeze(
-  new Map([['/restrito/js/paginas/monitoramento.js', { arquivo: 'restrito/js/paginas/monitoramento.js', area: 'monitoramento' }]]),
+  new Map([
+    restrito('restrito/js/paginas/monitoramento.js', 'monitoramento'),
+    restrito('restrito/js/paginas/administracao-usuarios.js', 'administracao'),
+    restrito('restrito/js/paginas/administracao-log.js', 'administracao'),
+    restrito('restrito/js/paginas/administracao-feedbacks.js', 'administracao'),
+    restrito('restrito/js/comum/administracao.js', 'administracao'),
+  ]),
 );
 
 // Menu lateral, na ordem do desenho. Item que o perfil não acessa não aparece, e seção sem item

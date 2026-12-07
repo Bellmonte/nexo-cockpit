@@ -25,9 +25,11 @@ periódica, modo offline e a tela de Monitoramento, com o status da base, o hist
 execuções e o botão de atualizar agora para o administrador. As notificações avisam cada usuário
 quando a base é atualizada, quando uma carga falha e quando a base atrasa, uma vez por data de corte,
 pelo sino do cabeçalho e pela página de Notificações, onde dá para marcar uma ou todas como lidas e
-desfazer. Agente, administração e a página de Power BI já têm a tela de pé, com um aviso de construção
-no lugar do conteúdo, e o conteúdo de cada uma entra nas próximas versões. As seções correspondentes deste README estão marcadas como em
-construção.
+desfazer. A Administração, só do administrador, cria usuários, muda o perfil, desativa e reativa, mostra
+o log de acesso com filtro por evento, usuário e período, e lista os feedbacks dados às respostas do
+agente, que começam a aparecer quando o agente entrar. O agente e a página de Power BI já têm a tela
+de pé, com um aviso de construção no lugar do conteúdo, e o conteúdo de cada um entra nas próximas
+versões. As seções correspondentes deste README estão marcadas como em construção.
 
 ## Pré-requisitos
 
@@ -108,7 +110,7 @@ projeto ao estado de recém-clonado.
 | `npm start` | sobe o portal e carrega a base em segundo plano |
 | `npm test` | roda todos os testes automatizados |
 | `npm run carregar` | roda uma carga e mostra o desfecho; com `-- --forcar`, recarrega mesmo sem alteração |
-| `npm run restaurar-demo` | volta os usuários de demonstração ao estado inicial, encerra as sessões abertas e apaga o log de acesso e as notificações |
+| `npm run restaurar-demo` | volta os usuários de demonstração ao estado inicial, apaga quem foi criado pela administração, encerra as sessões abertas e apaga o log de acesso, as notificações e os feedbacks |
 | `npm run atualizar-snapshot -- --gerador <pasta>` | regera o snapshot com o gerador-de-dados (ver abaixo) |
 | `npm run copiar-recursos` | copia de novo as fontes, o sprite de ícones e o Chart.js das dependências para `publico/` (ver abaixo) |
 
@@ -134,6 +136,11 @@ log de acesso junto com a entrada, a saída e cada página aberta. O log guarda 
 hora e a rota, sem endereço IP. Se o servidor não conseguir confirmar o perfil de quem pede, o acesso
 é negado. O `npm run restaurar-demo` pode rodar com o portal de pé; quem estiver com ele aberto volta
 para a entrada no próximo clique.
+
+Na Administração, o administrador cria usuários, muda o perfil e desativa ou reativa. Desativar
+encerra na hora as sessões abertas da pessoa e a tira da entrada. Duas travas valem no servidor, e não
+só na tela: o último administrador ativo não pode ser desativado nem deixar de ser administrador, e
+ninguém desativa o próprio usuário.
 
 ### Fontes, ícones e gráficos
 
@@ -198,6 +205,12 @@ são copiados para `dados/snapshot/comercial/`.
   é anunciada como base nova, o erro ao gravar que não derruba a carga, o isolamento entre usuários
   (404 para a notificação de outra pessoa), a ETag com 304, marcar e desfazer uma ou todas, a
   paginação de 50, o sino com o contador e o teto "99+" e a restauração que apaga tudo;
+- **administração**: 403 com evento no log para gestor e analista na página, na API e no código da
+  área; criar com validação do nome e sem duplicar no toque duplo; mudar perfil, desativar e reativar,
+  com as travas do último administrador e do próprio usuário; desativar que encerra as sessões e tira
+  da entrada; log paginado com limite e deslocamento grampeados, filtros por evento, usuário e
+  período, e só os campos previstos, sem IP nem consulta da URL; feedbacks filtrados por voto e
+  período com o resumo do filtro; e a restauração que apaga usuários criados e feedbacks;
 - **painéis**: sem filtro, os totais da Visão geral batem com as somas do manifesto, com diferença
   máxima de R$ 0,01, e cada visual dos dois painéis soma o mesmo total; filtro de período relativo,
   ano, região e personalizado aplicado a todos os visuais, com recusa do filtro inválido; data de
@@ -241,6 +254,14 @@ Em construção.
 
 O que precisa valer para uma história, para a avaliação do agente e para o projeto inteiro está em
 [docs/definicao-de-pronto.md](docs/definicao-de-pronto.md).
+
+## Limitações
+
+Esta seção cresce com o projeto. O que já está decidido para a v1:
+
+- **Ações da administração não entram no log.** O log de acesso registra só entrada, saída, página
+  aberta e acesso negado. Criar usuário, mudar perfil, desativar e reativar não deixam registro de
+  quem fez nem de quando; a auditoria dessas ações fica fora da v1.
 
 ## Licença
 

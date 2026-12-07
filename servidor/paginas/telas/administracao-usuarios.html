@@ -1,0 +1,70 @@
+    <div class="titulo-pagina">
+      <h1>Administração</h1>
+    </div>
+    <nav class="abas abas-admin" aria-label="Seções da administração">
+      <a class="aba" href="/administracao" aria-current="page">Usuários</a>
+      <a class="aba" href="/administracao/log">Log de acesso</a>
+      <a class="aba" href="/administracao/feedbacks">Feedbacks</a>
+    </nav>
+    <div class="admin-barra">
+      <button class="botao botao-primario" type="button" id="novo-usuario">Novo usuário</button>
+    </div>
+    <div class="faixa-erro" id="admin-erro" hidden>
+      <div class="aviso aviso-erro"><svg class="icone-pequeno" aria-hidden="true" focusable="false"><use href="/img/icones.svg#erro"></use></svg><p>Não foi possível carregar os usuários.</p><button class="botao botao-secundario" type="button" id="admin-tentar">Tentar de novo</button></div>
+    </div>
+    <section class="bloco admin-bloco" id="admin-bloco" aria-labelledby="lista-titulo" aria-busy="true">
+      <h2 class="lista-titulo" id="lista-titulo" tabindex="-1">Usuários</h2>
+      <p class="so-leitor" id="lista-carregando">Carregando os usuários</p>
+      <table class="tabela tabela-usuarios" id="tabela-usuarios" role="table">
+        <caption class="so-leitor">Usuários do portal, do mais novo para o mais antigo</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Nome</th>
+            <th scope="col" role="columnheader">Perfil</th>
+            <th scope="col" role="columnheader">Situação</th>
+            <th scope="col" role="columnheader" class="col-opcional">Criado em</th>
+            <th scope="col" role="columnheader"><span class="so-leitor">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+          <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+          <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+          <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+          <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+          <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+          <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+          <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+          <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+          <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+        </tbody>
+      </table>
+      <nav class="paginacao" id="admin-paginacao" aria-label="Páginas da lista" hidden>
+        <p class="paginacao-faixa" id="paginacao-faixa"></p>
+        <div class="paginacao-botoes">
+          <button class="botao botao-secundario" type="button" id="pagina-anterior">Anterior</button>
+          <button class="botao botao-secundario" type="button" id="pagina-proxima">Próxima</button>
+        </div>
+      </nav>
+    </section>
+    <dialog class="dialogo" id="dialogo-usuario" aria-labelledby="dialogo-titulo">
+      <form class="dialogo-form" id="form-usuario" novalidate>
+        <h2 class="dialogo-titulo" id="dialogo-titulo">Novo usuário</h2>
+        <div class="aviso aviso-erro" id="dialogo-alerta" role="alert" hidden><svg class="icone-pequeno" aria-hidden="true" focusable="false"><use href="/img/icones.svg#erro"></use></svg><p id="dialogo-alerta-texto"></p></div>
+        <div class="campo" id="campo-nome">
+          <label for="usuario-nome">Nome completo</label>
+          <input id="usuario-nome" name="nome" type="text" autocomplete="off" spellcheck="false" aria-describedby="erro-nome">
+          <p class="erro-campo" id="erro-nome" hidden><svg class="icone-pequeno" aria-hidden="true" focusable="false"><use href="/img/icones.svg#erro"></use></svg><span id="erro-nome-texto"></span></p>
+        </div>
+        <fieldset class="opcoes-perfil">
+          <legend>Perfil</legend>
+          <label class="opcao"><input type="radio" name="perfil" value="gestor"><span class="opcao-texto"><strong>Gestor</strong><span>Painéis, agente e notificações.</span></span></label>
+          <label class="opcao"><input type="radio" name="perfil" value="analista" checked><span class="opcao-texto"><strong>Analista</strong><span>Tudo do gestor, mais o monitoramento e a página de Power BI.</span></span></label>
+          <label class="opcao"><input type="radio" name="perfil" value="administrador"><span class="opcao-texto"><strong>Administrador</strong><span>Tudo do analista, mais atualizar a base e administrar usuários.</span></span></label>
+        </fieldset>
+        <div class="dialogo-botoes">
+          <button class="botao botao-primario" type="submit" id="dialogo-confirmar">Criar usuário</button>
+          <button class="botao botao-secundario" type="button" id="dialogo-cancelar">Cancelar</button>
+        </div>
+      </form>
+    </dialog>

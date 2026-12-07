@@ -1,0 +1,79 @@
+    <div class="titulo-pagina">
+      <h1>Administração</h1>
+    </div>
+    <nav class="abas abas-admin" aria-label="Seções da administração">
+      <a class="aba" href="/administracao">Usuários</a>
+      <a class="aba" href="/administracao/log" aria-current="page">Log de acesso</a>
+      <a class="aba" href="/administracao/feedbacks">Feedbacks</a>
+    </nav>
+    <form class="filtros-admin" id="filtros" aria-label="Filtros do log de acesso" novalidate>
+        <div class="campo">
+          <label for="filtro-evento">Evento</label>
+          <select id="filtro-evento" name="evento">
+            <option value="">Todos</option>
+            <option value="entrada">Entrada</option>
+            <option value="saida">Saída</option>
+            <option value="pagina">Página</option>
+            <option value="acesso_negado">Acesso negado</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="filtro-usuario">Usuário</label>
+          <select id="filtro-usuario" name="usuario">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="filtro-de">De</label>
+          <input id="filtro-de" name="de" type="date">
+        </div>
+        <div class="campo">
+          <label for="filtro-ate">Até</label>
+          <input id="filtro-ate" name="ate" type="date" aria-describedby="erro-ate">
+        </div>
+        <p class="erro-campo" id="erro-ate" hidden><svg class="icone-pequeno" aria-hidden="true" focusable="false"><use href="/img/icones.svg#erro"></use></svg><span>A data final precisa ser igual ou posterior à inicial.</span></p>
+        <button class="botao botao-secundario limpar" type="button" id="filtro-limpar" aria-disabled="true">Limpar filtros</button>
+    </form>
+    <div class="faixa-erro" id="admin-erro" hidden>
+      <div class="aviso aviso-erro"><svg class="icone-pequeno" aria-hidden="true" focusable="false"><use href="/img/icones.svg#erro"></use></svg><p>Não foi possível carregar o log de acesso.</p><button class="botao botao-secundario" type="button" id="admin-tentar">Tentar de novo</button></div>
+    </div>
+    <section class="bloco admin-bloco" id="admin-bloco" aria-labelledby="lista-titulo" aria-busy="true">
+      <h2 class="lista-titulo" id="lista-titulo" tabindex="-1">Eventos</h2>
+      <p class="so-leitor" id="lista-carregando">Carregando o log de acesso</p>
+      <table class="tabela tabela-log" id="tabela-log">
+        <caption class="so-leitor">Log de acesso, do evento mais recente para o mais antigo. Nenhum endereço de rede é registrado.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Data e hora</th>
+            <th scope="col">Usuário</th>
+            <th scope="col" class="col-opcional">Perfil</th>
+            <th scope="col">Evento</th>
+            <th scope="col" class="col-opcional">Rota</th>
+            <th scope="col"><span class="so-leitor">Detalhe</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+          <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+          <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+          <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+          <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+          <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+          <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+          <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+          <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+          <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+        </tbody>
+      </table>
+      <div class="lista-vazia" id="lista-vazia" hidden>
+        <p>Nenhum evento neste filtro.</p>
+        <button class="botao botao-secundario" type="button" id="vazio-limpar">Limpar filtros</button>
+      </div>
+      <nav class="paginacao" id="admin-paginacao" aria-label="Páginas da lista" hidden>
+        <p class="paginacao-faixa" id="paginacao-faixa"></p>
+        <div class="paginacao-botoes">
+          <button class="botao botao-secundario" type="button" id="pagina-anterior">Anterior</button>
+          <button class="botao botao-secundario" type="button" id="pagina-proxima">Próxima</button>
+        </div>
+      </nav>
+    </section>

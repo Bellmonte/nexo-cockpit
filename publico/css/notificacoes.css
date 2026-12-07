@@ -1,7 +1,7 @@
 /*
- * Notificações (docs/design.md, seção 5.6): abas em forma de link, botão de marcar todas, lista com
- * a não lida marcada por barra, peso e a palavra "Nova", e paginação de 50 (seção 5.8). Celular
- * primeiro: o botão de marcar todas ganha linha própria abaixo das abas, e o de cada item fica
+ * Notificações (docs/design.md, seção 5.6): botão de marcar todas e lista com a não lida marcada
+ * por barra, peso e a palavra "Nova". As abas e a paginação de 50 são comuns e moram em
+ * moldura.css. Celular primeiro: o botão de marcar todas ganha linha própria abaixo das abas, e o de cada item fica
  * abaixo do texto, alinhado à direita.
  */
 .notif-barra {
@@ -13,34 +13,6 @@
 
 .notif-barra > .botao {
   align-self: flex-start;
-}
-
-.abas {
-  display: flex;
-  gap: var(--espaco-4);
-  border-bottom: 1px solid var(--cor-borda);
-}
-
-.aba {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--alvo-toque);
-  padding: 0 var(--espaco-1);
-  border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
-  color: var(--cor-tinta-secundaria);
-  font-size: var(--texto-sm);
-  text-decoration: none;
-}
-
-.aba:hover {
-  color: var(--cor-acao);
-}
-
-.aba[aria-current="page"] {
-  border-bottom-color: var(--cor-acao);
-  color: var(--cor-tinta-marca);
-  font-weight: var(--peso-semibold);
 }
 
 .notif-bloco {
@@ -127,27 +99,6 @@
   font-weight: var(--peso-semibold);
 }
 
-/* Paginação (seção 5.8) */
-.paginacao {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--espaco-3);
-  padding-top: var(--espaco-3);
-  border-top: 1px solid var(--cor-grade);
-}
-
-.paginacao-faixa {
-  color: var(--cor-tinta-secundaria);
-  font-size: var(--texto-sm);
-}
-
-.paginacao-botoes {
-  display: flex;
-  gap: var(--espaco-2);
-}
-
 @media (min-width: 768px) {
   .notif-barra {
     flex-direction: row;
@@ -156,7 +107,7 @@
     max-width: 56rem;
   }
 
-  .abas {
+  .notif-barra .abas {
     flex: 1;
   }
 

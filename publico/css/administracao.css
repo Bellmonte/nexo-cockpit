@@ -1,0 +1,434 @@
+/*
+ * Administração (docs/design.md, seção 5.8): abas, filtros do log e dos feedbacks, lista de usuários
+ * (tabela a partir de 768 e cartão no celular), diálogo de usuário, log com detalhe expansível e
+ * cartões de feedback. As abas, a paginação e o campo vêm de moldura.css e base.css. Celular primeiro.
+ */
+.abas-admin {
+  margin: var(--espaco-4) 0;
+}
+
+.admin-barra {
+  margin-bottom: var(--espaco-4);
+}
+
+.admin-bloco {
+  min-width: 0;
+}
+
+.lista-titulo {
+  margin-bottom: var(--espaco-2);
+  font-size: var(--texto-base);
+  font-weight: var(--peso-semibold);
+  line-height: var(--altura-linha-titulo);
+}
+
+.lista-vazia {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  max-width: var(--largura-leitura);
+  padding: var(--espaco-3) 0;
+  color: var(--cor-tinta-secundaria);
+}
+
+/* Filtros do log e dos feedbacks: um por linha no celular, De e Até lado a lado. */
+.filtros-admin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--espaco-3);
+  margin: 0 0 var(--espaco-4);
+}
+
+.filtros-admin > .campo:has(select) {
+  grid-column: 1 / -1;
+}
+
+.filtros-admin .limpar {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+/* Botão de ação destrutiva reversível (seção 7): secundário com texto e contorno em erro. */
+.botao-destrutivo {
+  background: var(--cor-superficie);
+  border-color: var(--cor-erro);
+  color: var(--cor-erro);
+}
+
+.botao-destrutivo:hover {
+  background: var(--cor-erro-fundo);
+}
+
+/* Usuários */
+.usuario-nome {
+  display: block;
+}
+
+.marca-voce {
+  color: var(--cor-tinta-suave);
+  font-weight: var(--peso-regular);
+}
+
+.nota-linha {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-1);
+  max-width: 32rem;
+  margin-top: var(--espaco-1);
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-regular);
+  line-height: 1.4;
+}
+
+.nota-erro {
+  color: var(--cor-erro);
+}
+
+.nota-erro .icone-pequeno {
+  margin-top: 2px;
+}
+
+.acoes-linha {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espaco-2);
+}
+
+/* No celular cada usuário é um cartão: nome e nota, as duas etiquetas na mesma linha e os dois
+   botões numa linha. Os papéis de tabela estão escritos no HTML, então o leitor de tela continua
+   lendo uma tabela. */
+@media (max-width: 767.98px) {
+  .tabela-usuarios,
+  .tabela-usuarios tbody {
+    display: block;
+  }
+
+  .tabela-usuarios thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .tabela-usuarios tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-2);
+    padding: var(--espaco-3) 0;
+    border-bottom: 1px solid var(--cor-grade);
+  }
+
+  .tabela-usuarios tbody tr:hover {
+    background: transparent;
+  }
+
+  .tabela-usuarios tbody th,
+  .tabela-usuarios tbody td {
+    height: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .tabela-usuarios .celula-nome {
+    flex: 1 0 100%;
+  }
+
+  .tabela-usuarios .celula-acoes {
+    flex: 1 0 100%;
+  }
+
+  .tabela-usuarios .acoes-linha {
+    justify-content: flex-start;
+  }
+
+  .tabela-usuarios .acoes-linha .botao {
+    flex: 1 1 0;
+  }
+
+  .tabela-usuarios .linha-esqueleto td {
+    flex: 1 0 100%;
+  }
+}
+
+/* Diálogo de usuário */
+.dialogo {
+  width: min(32rem, calc(100vw - 2 * var(--espaco-4)));
+  max-height: calc(100vh - 2 * var(--espaco-4));
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-bloco);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-flutuante);
+  color: var(--cor-tinta);
+}
+
+.dialogo::backdrop {
+  background: var(--cor-sobreposicao);
+}
+
+.dialogo-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  padding: var(--espaco-5);
+}
+
+.dialogo-titulo {
+  color: var(--cor-tinta-marca);
+  font-size: var(--texto-lg);
+  line-height: var(--altura-linha-titulo);
+}
+
+.opcoes-perfil {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.opcoes-perfil legend {
+  margin-bottom: var(--espaco-1);
+  padding: 0;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-semibold);
+}
+
+.opcao {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  min-height: var(--alvo-toque);
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-campo);
+  cursor: pointer;
+}
+
+.opcao:has(input:checked) {
+  border: 2px solid var(--cor-acao);
+  padding: calc(var(--espaco-2) - 1px) calc(var(--espaco-3) - 1px);
+  background: var(--cor-acao-fundo);
+}
+
+.opcao input {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  flex: none;
+  accent-color: var(--cor-acao);
+}
+
+.opcao-texto {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--texto-sm);
+  line-height: 1.4;
+}
+
+.opcao-texto span {
+  color: var(--cor-tinta-secundaria);
+}
+
+.dialogo-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}
+
+/* Log de acesso. No celular ficam Data e hora, Usuário, Evento com a rota embaixo, e o detalhe. */
+.tabela-log {
+  table-layout: auto;
+}
+
+@media (max-width: 767.98px) {
+  .tabela-log th,
+  .tabela-log td {
+    padding: var(--espaco-1);
+  }
+
+  .tabela-log .quando {
+    width: 6.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .tabela-log .quando {
+    white-space: nowrap;
+  }
+}
+
+.tabela-log code {
+  overflow-wrap: anywhere;
+}
+
+.rota-celular {
+  display: block;
+  margin-top: var(--espaco-1);
+  font-size: var(--texto-xs);
+}
+
+.tabela-log .acao {
+  width: var(--alvo-toque);
+  padding: 0;
+}
+
+.botao-detalhe .icone {
+  transition: transform var(--duracao-rapida) var(--curva-padrao);
+}
+
+.botao-detalhe[aria-expanded="true"] .icone {
+  transform: rotate(180deg);
+}
+
+.linha-detalhe td {
+  height: auto;
+  padding: var(--espaco-3) var(--espaco-2) var(--espaco-4);
+  background: var(--cor-fundo);
+}
+
+.tabela-log tbody tr.linha-detalhe:hover {
+  background: transparent;
+}
+
+.detalhe-log {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.detalhe-log div {
+  display: grid;
+  gap: 0 var(--espaco-3);
+}
+
+.detalhe-log dt {
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-semibold);
+}
+
+.detalhe-log dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Feedbacks */
+.resumo-feedbacks {
+  margin-bottom: var(--espaco-3);
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-sm);
+}
+
+.lista-feedbacks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+
+.feedback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-bloco);
+}
+
+.feedback-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-1) var(--espaco-3);
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-xs);
+}
+
+.feedback-pergunta {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.feedback-detalhe summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  color: var(--cor-acao);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-semibold);
+  cursor: pointer;
+}
+
+.feedback-detalhe h3 {
+  margin-top: var(--espaco-3);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-semibold);
+}
+
+.feedback-texto {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.feedback-sql {
+  margin: var(--espaco-1) 0 0;
+  padding: var(--espaco-3);
+  overflow-x: auto;
+  border-radius: var(--raio-campo);
+  background: var(--cor-fundo);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.feedback-esqueleto .esqueleto {
+  display: block;
+  border-radius: var(--raio-campo);
+}
+
+.esqueleto-etiqueta {
+  width: 6rem;
+  height: 24px;
+}
+
+.esqueleto-linha {
+  width: 100%;
+  height: 1rem;
+}
+
+.esqueleto-linha.curta {
+  width: 60%;
+}
+
+@media (min-width: 768px) {
+  .filtros-admin {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+
+  .filtros-admin > .campo {
+    width: 12rem;
+  }
+
+  .filtros-admin .erro-campo {
+    flex: 1 0 100%;
+    order: 10;
+  }
+
+  .detalhe-log div {
+    grid-template-columns: 14rem minmax(0, 1fr);
+  }
+
+  .detalhe-log dt {
+    font-size: var(--texto-sm);
+  }
+}
