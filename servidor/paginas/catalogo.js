@@ -44,7 +44,16 @@ export const TELAS = Object.freeze([
     scripts: ['/restrito/js/paginas/monitoramento.js'],
     estilos: ['/css/tabela.css', '/css/monitoramento.css'],
   },
-  { rota: '/power-bi', arquivo: 'power-bi.html', titulo: 'Power BI', area: 'power_bi', menu: 'power-bi', scripts: [] },
+  {
+    rota: '/power-bi',
+    arquivo: 'power-bi.html',
+    titulo: 'Power BI',
+    area: 'power_bi',
+    menu: 'power-bi',
+    // Página só de leitura (RF-38): nenhum script, nenhum quadro e nenhuma origem da Microsoft.
+    scripts: [],
+    estilos: ['/css/tabela.css', '/css/power-bi.css'],
+  },
   // Administração: três abas, cada uma com rota própria (docs/design.md, seção 5.8).
   {
     rota: '/administracao',

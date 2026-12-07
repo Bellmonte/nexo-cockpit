@@ -1,8 +1,102 @@
-    <div class="titulo-pagina">
-      <h1>Power BI</h1>
-      <p class="pergunta">Como um relatório Power BI entraria no portal?</p>
+    <div class="pbi-pagina">
+      <div class="titulo-pagina">
+        <h1>Power BI</h1>
+        <p class="pergunta">Como um relatório Power BI entraria no portal?</p>
+      </div>
+      <div class="aviso aviso-info pbi-aviso"><svg class="icone-pequeno" aria-hidden="true" focusable="false"><use href="/img/icones.svg#informacao"></use></svg><p>Esta página só documenta o embed. Nesta versão nenhum relatório é carregado e nenhuma chamada à Microsoft é feita. Em produção, o embed exige licença ou capacidade do cliente.</p></div>
+
+      <p class="pbi-texto">Há dois jeitos de incorporar um relatório Power BI ao portal. Os dois dependem do licenciamento da Microsoft que o cliente contrata. Nome de licença, tipo de capacidade, preço e limite não aparecem aqui, porque mudam com o tempo e precisam ser conferidos na documentação da Microsoft antes de qualquer proposta. A versão longa desta página está no documento <code>docs/powerbi-embed.md</code> do repositório.</p>
+
+      <div class="pbi-modos">
+        <section class="bloco pbi-modo" aria-labelledby="pbi-organizacao">
+          <h2 id="pbi-organizacao">Para a organização</h2>
+          <p class="pbi-resumo">Cada pessoa entra com a própria conta Microsoft.</p>
+          <h3>Como funciona</h3>
+          <ul>
+            <li>Quem abre o relatório também se identifica com a conta Microsoft da organização.</li>
+            <li>O Power BI mostra o que a pessoa já veria nele, inclusive a segurança por linha do modelo.</li>
+            <li>A regra de quem vê o quê continua no ambiente Microsoft do cliente.</li>
+          </ul>
+          <h3>O que exige do cliente</h3>
+          <ul>
+            <li>Locatário Microsoft com o serviço Power BI em uso.</li>
+            <li>Workspace com o relatório publicado e acesso de cada pessoa a ele.</li>
+            <li>Registro de aplicativo no diretório da Microsoft do locatário, com permissão para o Power BI.</li>
+            <li>Licença do Power BI para cada pessoa que vê, ou capacidade que dispense essa licença. O tipo de cada uma fica a conferir na documentação da Microsoft.</li>
+          </ul>
+          <h3>O que o Nexo faria</h3>
+          <ul>
+            <li>Um botão para entrar com a conta Microsoft, separado da entrada do portal.</li>
+            <li>Obter o acesso ao relatório em nome da pessoa e abri-lo no espaço reservado.</li>
+            <li>Servir a biblioteca do Power BI pelo próprio portal, sem script de terceiro.</li>
+          </ul>
+        </section>
+
+        <section class="bloco pbi-modo" aria-labelledby="pbi-clientes">
+          <h2 id="pbi-clientes">Para clientes</h2>
+          <p class="pbi-resumo">O aplicativo é dono do acesso, e quem vê não precisa de conta Microsoft.</p>
+          <h3>Como funciona</h3>
+          <ul>
+            <li>O servidor do Nexo se identifica no Power BI com uma identidade própria do aplicativo.</li>
+            <li>Ele gera um token de curta duração para o relatório e entrega só esse token ao navegador.</li>
+            <li>Quem vê é decidido pelos perfis do Nexo.</li>
+          </ul>
+          <h3>O que exige do cliente</h3>
+          <ul>
+            <li>Locatário Microsoft com o serviço Power BI.</li>
+            <li>Workspace com o relatório publicado, numa capacidade dedicada. O tipo, o preço e o limite ficam a conferir na documentação da Microsoft.</li>
+            <li>Registro de aplicativo no diretório da Microsoft do locatário, com segredo ou certificado.</li>
+            <li>Permissão no locatário e no workspace para o aplicativo usar o Power BI.</li>
+          </ul>
+          <h3>O que o Nexo faria</h3>
+          <ul>
+            <li>Guardar o segredo do aplicativo só no servidor, nunca no navegador.</li>
+            <li>Gerar o token numa rota aberta só a analista e administrador, e renová-lo antes de expirar.</li>
+            <li>Servir a biblioteca do Power BI pelo próprio portal, sem script de terceiro.</li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="bloco pbi-secao" aria-labelledby="pbi-licenca">
+        <h2 id="pbi-licenca">Licença: o que o Nexo não promete</h2>
+        <p>Incorporar um relatório não muda o que a Microsoft cobra para ele ser visto. No modo para a organização, cada pessoa continua precisando da licença dela ou de uma capacidade que a dispense. No modo para clientes, a capacidade dedicada é paga por quem contrata. Por isso o Nexo não promete economia de licença a quem já tem Power BI.</p>
+        <p>O que o Nexo acrescenta é o portal com a cara da empresa, os painéis nativos que não dependem do Power BI, o agente sobre os dados e o monitoramento da carga, sem expor o ambiente Microsoft inteiro a quem só precisa ver alguns relatórios.</p>
+      </section>
+
+      <section class="bloco pbi-secao" aria-labelledby="pbi-integrar">
+        <h2 id="pbi-integrar">Como integrar um relatório próprio</h2>
+        <ol>
+          <li>Escolher o modo: equipe interna que já tem Power BI tende ao modo para a organização; quem não tem conta Microsoft exige o modo para clientes.</li>
+          <li>Publicar o relatório num workspace do cliente, com a segurança por linha, se houver, já definida no Power BI.</li>
+          <li>Registrar o aplicativo no diretório da Microsoft do locatário com as permissões do modo escolhido.</li>
+          <li>Garantir a licença ou a capacidade que o modo exige.</li>
+          <li>Preencher as variáveis abaixo no arquivo <code>.env</code> do servidor. O <code>.env.example</code> continua sem valor.</li>
+        </ol>
+        <p>Nesta versão o servidor ainda não lê essas variáveis, então preenchê-las não muda nada no portal. Elas existem para o embed executado, previsto para depois da v1.</p>
+      </section>
+
+      <section class="bloco pbi-secao" aria-labelledby="pbi-variaveis">
+        <h2 id="pbi-variaveis">Variáveis do <code>.env.example</code></h2>
+        <div class="tabela-bloco">
+          <table class="tabela pbi-tabela">
+            <caption class="so-leitor">Variáveis do Power BI, sem valor, com o uso e o modo de cada uma</caption>
+            <thead>
+              <tr><th scope="col">Variável</th><th scope="col">Para que serve</th><th scope="col">Modo</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row"><code>POWERBI_MODO</code></th><td>escolhe o modo: <code>organizacao</code> ou <code>clientes</code></td><td>os dois</td></tr>
+              <tr><th scope="row"><code>POWERBI_TENANT_ID</code></th><td>identificador do locatário Microsoft do cliente</td><td>os dois</td></tr>
+              <tr><th scope="row"><code>POWERBI_APLICATIVO_ID</code></th><td>identificador do registro de aplicativo</td><td>os dois</td></tr>
+              <tr><th scope="row"><code>POWERBI_APLICATIVO_SEGREDO</code></th><td>segredo do aplicativo, lido só pelo servidor</td><td>para clientes</td></tr>
+              <tr><th scope="row"><code>POWERBI_WORKSPACE_ID</code></th><td>identificador do workspace do relatório</td><td>os dois</td></tr>
+              <tr><th scope="row"><code>POWERBI_RELATORIO_ID</code></th><td>identificador do relatório a incorporar</td><td>os dois</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="pbi-reservado" role="img" aria-label="Espaço reservado para o relatório incorporado. Nenhum relatório é carregado nesta versão.">
+        <svg class="pbi-reservado-icone" aria-hidden="true" focusable="false"><use href="/img/icones.svg#documento"></use></svg>
+        <p aria-hidden="true">Espaço reservado para o relatório incorporado.</p>
+      </div>
     </div>
-    <section class="bloco estado-vazio" aria-labelledby="estado-vazio-titulo">
-      <h2 id="estado-vazio-titulo">Página em construção</h2>
-      <p>A documentação dos modos de incorporar um relatório Power BI entra numa próxima versão do portal. Nesta versão nenhum relatório é carregado e nenhuma chamada à Microsoft é feita.</p>
-    </section>

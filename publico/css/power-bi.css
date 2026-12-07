@@ -1,0 +1,164 @@
+/*
+ * Página Power BI (docs/design.md, seção 5.9): página de leitura de até 1.100 px, texto corrido em
+ * até 72 caracteres, dois cartões de modo lado a lado a partir de 1280 e a área reservada em 16:9.
+ */
+
+.pbi-pagina {
+  max-width: var(--largura-pagina-texto);
+}
+
+.pbi-aviso {
+  max-width: var(--largura-leitura);
+  margin-top: var(--espaco-4);
+}
+
+.pbi-texto {
+  max-width: var(--largura-leitura);
+  margin-top: var(--espaco-4);
+  line-height: 1.55;
+}
+
+.pbi-modos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-4);
+  margin-top: var(--espaco-5);
+}
+
+.pbi-modo,
+.pbi-secao {
+  padding: var(--espaco-4);
+}
+
+.pbi-secao {
+  margin-top: var(--espaco-4);
+}
+
+.pbi-modo h2,
+.pbi-secao h2 {
+  color: var(--cor-tinta-marca);
+  font-size: var(--texto-base);
+  font-weight: var(--peso-semibold);
+  line-height: var(--altura-linha-titulo);
+}
+
+.pbi-secao h2 code {
+  font-size: var(--texto-base);
+}
+
+.pbi-resumo {
+  margin-top: var(--espaco-1);
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-sm);
+}
+
+.pbi-modo h3 {
+  margin-top: var(--espaco-4);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-semibold);
+  line-height: var(--altura-linha-titulo);
+}
+
+.pbi-modo ul,
+.pbi-secao ol {
+  max-width: var(--largura-leitura);
+  margin: var(--espaco-2) 0 0;
+  padding-left: var(--espaco-5);
+  line-height: 1.5;
+}
+
+.pbi-modo li + li,
+.pbi-secao li + li {
+  margin-top: var(--espaco-1);
+}
+
+.pbi-secao p {
+  max-width: var(--largura-leitura);
+  margin-top: var(--espaco-3);
+  line-height: 1.55;
+}
+
+.pbi-secao h2 + p {
+  margin-top: var(--espaco-2);
+}
+
+/* Nome da variável não quebra; a descrição quebra à vontade. */
+.pbi-tabela th code {
+  white-space: nowrap;
+}
+
+.pbi-tabela tbody th {
+  font-weight: var(--peso-regular);
+}
+
+.pbi-tabela td {
+  height: auto;
+  min-height: var(--altura-linha-tabela);
+  padding-top: var(--espaco-2);
+  padding-bottom: var(--espaco-2);
+}
+
+/* Área reservada: a altura vem da proporção, então ela não mexe no layout. */
+.pbi-reservado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+  max-width: 960px;
+  aspect-ratio: 16 / 9;
+  margin: var(--espaco-5) 0 var(--espaco-4);
+  padding: var(--espaco-4);
+  background: var(--cor-fundo);
+  border: 2px dashed var(--cor-borda-campo);
+  border-radius: var(--raio-bloco);
+  color: var(--cor-tinta-secundaria);
+  text-align: center;
+}
+
+.pbi-reservado-icone {
+  width: 32px;
+  height: 32px;
+}
+
+@media (max-width: 767.98px) {
+  .pbi-modo,
+  .pbi-secao {
+    padding: var(--espaco-3);
+  }
+
+  /* A 360 px, a tabela vira lista: variável em cima, uso e modo embaixo. */
+  .pbi-tabela thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .pbi-tabela tr {
+    display: block;
+    padding: var(--espaco-2) 0;
+    border-bottom: 1px solid var(--cor-grade);
+  }
+
+  .pbi-tabela th,
+  .pbi-tabela td {
+    display: block;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .pbi-tabela td:last-child {
+    color: var(--cor-tinta-secundaria);
+    font-size: var(--texto-xs);
+  }
+}
+
+@media (min-width: 1280px) {
+  .pbi-modos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

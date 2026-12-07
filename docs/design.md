@@ -788,9 +788,14 @@ Página de leitura, com até 1.100 px de largura e texto corrido em até 72 cara
 3. Dois cartões lado a lado a partir de 1280 e empilhados abaixo disso: "Para a organização", em que
    cada pessoa entra com a própria conta, e "Para clientes", em que o aplicativo é dono do acesso. Cada
    cartão tem "Como funciona", "O que exige do cliente" e "O que o Nexo faria", em listas curtas.
-4. Tabela "Variáveis do `.env.example`" com Variável (em fonte de código), Para que serve e Modo, sem
+4. Seção "Licença: o que o Nexo não promete", em texto corrido: o embed em produção continua
+   exigindo licença ou capacidade do cliente, então o Nexo não promete economia de licença para quem
+   já tem Power BI.
+5. Seção "Como integrar um relatório próprio", em passos numerados curtos, apontando para
+   `docs/powerbi-embed.md`.
+6. Tabela "Variáveis do `.env.example`" com Variável (em fonte de código), Para que serve e Modo, sem
    valor nenhum.
-5. Área reservada em 16:9, de até 960 px, com contorno tracejado de 2 px em `--cor-borda-campo`, fundo
+7. Área reservada em 16:9, de até 960 px, com contorno tracejado de 2 px em `--cor-borda-campo`, fundo
    `--cor-fundo`, ícone e o texto centralizado "Espaço reservado para o relatório incorporado." A
    altura vem do `aspect-ratio`, então ela não mexe no layout.
 

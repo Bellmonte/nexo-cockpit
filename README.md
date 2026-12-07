@@ -27,9 +27,11 @@ quando a base é atualizada, quando uma carga falha e quando a base atrasa, uma 
 pelo sino do cabeçalho e pela página de Notificações, onde dá para marcar uma ou todas como lidas e
 desfazer. A Administração, só do administrador, cria usuários, muda o perfil, desativa e reativa, mostra
 o log de acesso com filtro por evento, usuário e período, e lista os feedbacks dados às respostas do
-agente, que começam a aparecer quando o agente entrar. O agente e a página de Power BI já têm a tela
-de pé, com um aviso de construção no lugar do conteúdo, e o conteúdo de cada um entra nas próximas
-versões. As seções correspondentes deste README estão marcadas como em construção.
+agente, que começam a aparecer quando o agente entrar. A página Power BI, de analista e
+administrador, documenta os dois modos de incorporar um relatório e o que cada um exige do cliente,
+sem carregar relatório nem chamar a Microsoft. O agente já tem a tela de pé, com um aviso de
+construção no lugar do conteúdo, e as seções correspondentes deste README estão marcadas como em
+construção.
 
 ## Pré-requisitos
 
@@ -211,6 +213,10 @@ são copiados para `dados/snapshot/comercial/`.
   da entrada; log paginado com limite e deslocamento grampeados, filtros por evento, usuário e
   período, e só os campos previstos, sem IP nem consulta da URL; feedbacks filtrados por voto e
   período com o resumo do filtro; e a restauração que apaga usuários criados e feedbacks;
+- **Power BI**: a página com os dois modos, o aviso de licença, as variáveis e o espaço reservado
+  para analista e administrador; nenhum quadro, script ou endereço de origem externa na página; a
+  política de segurança de conteúdo com `frame-src 'none'` também nela; 403 com evento no log para o
+  gestor, na página e na API; e as mesmas variáveis na página e em `docs/powerbi-embed.md`;
 - **painéis**: sem filtro, os totais da Visão geral batem com as somas do manifesto, com diferença
   máxima de R$ 0,01, e cada visual dos dois painéis soma o mesmo total; filtro de período relativo,
   ano, região e personalizado aplicado a todos os visuais, com recusa do filtro inválido; data de
@@ -227,13 +233,22 @@ são copiados para `dados/snapshot/comercial/`.
 | `dados/snapshot/comercial/` | os seis CSVs, o manifesto e o aviso de dado fictício |
 | `scripts/` | carga, restauração da demonstração e atualização do snapshot |
 | `testes/` | testes automatizados |
-| `docs/` | definição de pronto e documentação de apoio |
+| `docs/` | definição de pronto, especificação de design e documentação de apoio, como o embed do Power BI |
 
 ## Agente sobre os dados
 
 Em construção. O agente vai responder em linguagem natural consultando a base por SQL somente
 leitura, com a consulta e as linhas exibidas junto da resposta. Provedor e modelo serão escolhidos
 por variável de ambiente, e sem chave o resto do portal funciona normalmente.
+
+## Power BI
+
+O Nexo não incorpora relatório Power BI nesta versão. A página Power BI do portal, aberta a analista e
+administrador, explica os dois modos de embed, para a organização e para clientes, o que cada um exige
+do cliente em licença ou capacidade, registro de aplicativo e workspace, e por que o embed não traz
+economia de licença para quem já tem Power BI. O detalhe, com o passo a passo para integrar um
+relatório próprio e as variáveis `POWERBI_*`, está em [docs/powerbi-embed.md](docs/powerbi-embed.md).
+O portal não faz nenhuma chamada à Microsoft, e o servidor ainda não lê essas variáveis.
 
 ## Bateria de avaliação
 
@@ -262,6 +277,8 @@ Esta seção cresce com o projeto. O que já está decidido para a v1:
 - **Ações da administração não entram no log.** O log de acesso registra só entrada, saída, página
   aberta e acesso negado. Criar usuário, mudar perfil, desativar e reativar não deixam registro de
   quem fez nem de quando; a auditoria dessas ações fica fora da v1.
+- **Power BI só documentado.** Nenhum relatório é incorporado e as variáveis `POWERBI_*` não são
+  lidas pelo servidor. O embed executado fica para depois da v1.
 
 ## Licença
 
