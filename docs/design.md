@@ -227,7 +227,10 @@ Fundo `--cor-cabecalho`, borda inferior `--cor-borda`. Da esquerda para a direit
    texto "Autenticação simulada, não usar em produção". Abaixo de 768, o mesmo texto vira uma faixa
    de 28 px logo sob o cabeçalho, em `--cor-atencao-fundo`, texto `--cor-atencao-texto` 12 px 600,
    centralizado, quebrando em duas linhas se precisar. O aviso nunca some e nunca pode ser fechado.
-4. **Sino de notificações**: botão de 44 por 44 que leva à página de Notificações. O contador é uma
+4. **Sino de notificações**: botão de 44 por 44 que abre uma lista suspensa com as cinco notificações
+   mais recentes e o link "Ver todas as notificações", com `aria-expanded`, fechando com Esc (o foco
+   volta ao sino), com clique fora e quando o foco sai dela. Na página de Notificações o sino fica
+   marcado como atual. O contador é uma
    pílula de no mínimo 20 px de altura, fundo `--cor-erro`, texto branco 12 px 600, no canto superior
    direito do ícone, com "99+" acima de 99 e ausente quando não há não lidas. O nome acessível muda com
    o número: "Notificações, 3 não lidas" ou "Notificações, nenhuma não lida". O número é texto, então
