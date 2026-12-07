@@ -22,12 +22,33 @@ máquina e não baixa navegador.
 | repetição | uma carga de aquecimento e duas medidas por tela; fica a de maior LCP das duas |
 | varredura | axe-core com as regras padrão a 360 e a 1280 px; rolagem lateral a 360, 640, 768, 1280 e 1920 px; alvos de toque menores que 44 px a 360 px |
 
-O perfil de desempenho é o mesmo do modo "devtools" do Lighthouse, mas **a nota do Lighthouse não foi
-calculada**. O pacote do Lighthouse não está instalado no projeto (cerca de 19 MB só ele, fora as
-dependências), e a instalação ficou para decisão. Os números abaixo vêm do próprio navegador: FCP e
-LCP pelas entradas de pintura, CLS pela soma das mudanças de layout sem interação, e TBT como a soma do
-que passa de 50 ms em cada tarefa longa depois da primeira pintura até a página ficar ociosa. A nota
-de 0 a 100 do RNF-02 e do RNF-37 continua pendente.
+O perfil de desempenho é o mesmo do modo "devtools" do Lighthouse. Os números da seção 2 vêm do
+próprio navegador: FCP e LCP pelas entradas de pintura, CLS pela soma das mudanças de layout sem
+interação, e TBT como a soma do que passa de 50 ms em cada tarefa longa depois da primeira pintura
+até a página ficar ociosa.
+
+### Nota do Lighthouse
+
+Medida em 07-12-2026 com o Lighthouse 13.7.0, rodado por `npx` fora do projeto (o pacote não é
+dependência do repositório), no perfil móvel padrão com limitação simulada e Chrome sem interface,
+contra o portal local no modo snapshot.
+
+| Tela | Desempenho | Acessibilidade | Boas práticas | FCP | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|
+| Entrada, sem sessão | 100 | 100 | 100 | 0,9 s | 0,9 s | 0 ms | 0 |
+| Visão geral, perfil gestor | 96 | 100 | 100 | 0,9 s | 0,9 s | 210 ms | 0,013 |
+| Administração, perfil administrador | não medido | 100 | 100 | | | | |
+
+Itens abaixo de 0,9 que ficam registrados sem correção: na Visão geral, o tempo de bloqueio vem do
+Chart.js, que também aparece como 36 KiB de JavaScript sem uso na carga; nas duas telas, o CSS
+bloqueia a renderização (economia estimada de 250 a 310 ms) e o cache de ida e volta do navegador
+não é usado, porque a página sai com `no-store`, de propósito, para nunca mostrar dado de outra
+sessão.
+
+Para repetir, com o portal no ar:
+`npx lighthouse@13.7.0 http://localhost:3000/entrada --only-categories=performance,accessibility,best-practices --chrome-flags=--headless=new`.
+Nas telas com sessão, o cookie `nexo_sessao` vai num arquivo JSON passado em `--extra-headers`, e
+esse arquivo não fica no repositório.
 
 ## 2. Resultado, antes e depois deste bloco
 
@@ -157,7 +178,7 @@ Vendedores e regiões, mediana de 12 ms e p95 de 15 ms, contra o limite de 500 m
 | RNF | Situação | Evidência |
 |---|---|---|
 | 01, painel em 2 s, filtro em 1 s, p95 de 500 ms | cumprido | LCP da Visão geral abaixo de 2 s em rede lenta; p95 de 23 ms na agregação |
-| 02, Lighthouse móvel com nota ≥ 80, LCP, CLS e TBT | parcial | LCP, CLS e TBT dentro da meta na Entrada e na Visão geral; a nota não foi calculada |
+| 02, Lighthouse móvel com nota ≥ 80, LCP, CLS e TBT | cumprido | Lighthouse 13.7.0: Entrada 100 e Visão geral 96, com LCP, CLS e TBT dentro da meta (seção 1) |
 | 03, esqueleto | cumprido nas telas prontas | agente no bloco 8 |
 | 04, imagem | cumprido | só SVG |
 | 05, uma requisição por recurso | cumprido | seção 2 |
@@ -184,7 +205,7 @@ Vendedores e regiões, mediana de 12 ms e p95 de 15 ms, contra o limite de 500 m
 | 26, hash no nome e cache longo | cumprido | seção 3, teste |
 | 27, fontes WOFF2, até quatro arquivos | cumprido | dois arquivos |
 | 28, celular ou emulador de 360 px com 4G lento, registrado | cumprido em emulação | este documento; repetir antes da publicação |
-| 37, Lighthouse de acessibilidade ≥ 90 e axe sem violação crítica ou séria | parcial | axe sem violação em todas as telas; a nota do Lighthouse não foi calculada |
+| 37, Lighthouse de acessibilidade ≥ 90 e axe sem violação crítica ou séria | parcial | axe sem violação em todas as telas; Lighthouse de acessibilidade 100 na Entrada, na Visão geral e na Administração; o agente fica para o bloco 8 |
 | 38, teclado e foco visível | parcial | foco visível cumprido; roteiro de teclado pendente |
 | 39, contraste e cor | cumprido | seção 5 |
 | 40, alternativa textual, idioma e rótulo | cumprido | seção 5 |
@@ -196,8 +217,7 @@ Vendedores e regiões, mediana de 12 ms e p95 de 15 ms, contra o limite de 500 m
 
 ## 7. O que não foi verificado
 
-- A nota do Lighthouse, de desempenho, acessibilidade e boas práticas, porque o pacote não está
-  instalado. Os números do navegador da seção 2 seguem as mesmas condições.
+- A nota do Lighthouse nas telas além da Entrada, da Visão geral e da Administração.
 - Leitor de tela real, em qualquer sistema.
 - Celular físico; toda a medição de celular é emulada no Chrome do desktop.
 - Edge, Firefox e Chrome no Android.
