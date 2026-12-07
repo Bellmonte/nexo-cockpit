@@ -22,7 +22,8 @@ import {
   lerBaseAtiva,
 } from '../app-db/cargas.js';
 import { SOMAS_FATO, TABELAS, ddlTabela, sqlCargaTabela } from './esquema.js';
-import { CargaFalhou, motivoSeguro } from './erros.js';
+import { classificarCarga } from './classificacao.js';
+import { CargaFalhou, motivoSeguro, tipoDaFalha } from './erros.js';
 import { abrirLeitura } from './leitura.js';
 import { centavosDeNumero, centavosDeTexto, hashManifesto, interpretarManifesto } from './manifesto.js';
 
@@ -94,6 +95,7 @@ async function validarBase(arquivoAbsoluto, manifesto) {
       if (total !== manifesto.linhas[tabela.nome]) {
         throw new CargaFalhou(
           `contagem de ${tabela.nome} divergente: base com ${total} linhas, manifesto com ${manifesto.linhas[tabela.nome]}`,
+          'divergencia',
         );
       }
     }
@@ -107,12 +109,12 @@ async function validarBase(arquivoAbsoluto, manifesto) {
       const esperado = manifesto.somasFato[coluna];
       if (SOMAS_FATO[coluna] === 'inteiro') {
         if (BigInt(somas[coluna] ?? '0') !== BigInt(esperado)) {
-          throw new CargaFalhou(`soma de fato_vendas.${coluna} divergente: base ${somas[coluna]}, manifesto ${esperado}`);
+          throw new CargaFalhou(`soma de fato_vendas.${coluna} divergente: base ${somas[coluna]}, manifesto ${esperado}`, 'divergencia');
         }
       } else {
         const diferenca = centavosDeTexto(somas[coluna] ?? '0') - centavosDeNumero(esperado);
         if (diferenca > TOLERANCIA_CENTAVOS || diferenca < -TOLERANCIA_CENTAVOS) {
-          throw new CargaFalhou(`soma de fato_vendas.${coluna} divergente: base ${somas[coluna]}, manifesto ${esperado}`);
+          throw new CargaFalhou(`soma de fato_vendas.${coluna} divergente: base ${somas[coluna]}, manifesto ${esperado}`, 'divergencia');
         }
       }
     }
@@ -120,7 +122,7 @@ async function validarBase(arquivoAbsoluto, manifesto) {
     const c = await conexao.runAndReadAll('SELECT max(data)::VARCHAR AS ultima FROM dim_calendario');
     const ultima = c.getRowObjectsJS()[0].ultima;
     if (ultima !== manifesto.dataCorte) {
-      throw new CargaFalhou(`calendário termina em ${ultima}, e a data de corte do manifesto é ${manifesto.dataCorte}`);
+      throw new CargaFalhou(`calendário termina em ${ultima}, e a data de corte do manifesto é ${manifesto.dataCorte}`, 'divergencia');
     }
   } finally {
     leitura.fechar();
@@ -137,7 +139,9 @@ async function removerSePossivel(absoluto) {
   }
 }
 
-export function criarServicoDeCarga({ raiz, appDb, origem, pastaAnalitica, log = console }) {
+// origemReserva: no modo feed, o snapshot. Ele só entra quando o feed falha e não existe nenhuma
+// base válida, para o portal nunca subir sem dado (RF-16 e H-03).
+export function criarServicoDeCarga({ raiz, appDb, origem, origemReserva = null, pastaAnalitica, log = console }) {
   const pastaAbs = absolutoDaRaiz(raiz, pastaAnalitica);
   let emAndamento = null;
 
@@ -168,36 +172,42 @@ export function criarServicoDeCarga({ raiz, appDb, origem, pastaAnalitica, log =
     return { removidos, adiados };
   }
 
-  async function carregar({ gatilho, forcar = false, antesDaTroca } = {}) {
-    const id = iniciarCarga(appDb, { modo: origem.modo, gatilho });
+  function existeBaseValida() {
+    const ativa = lerBaseAtiva(appDb);
+    return Boolean(ativa && fs.existsSync(absolutoDaRaiz(raiz, ativa.arquivo)));
+  }
+
+  async function carregarDe(fonte, { gatilho, forcar = false, antesDaTroca } = {}) {
+    const id = iniciarCarga(appDb, { modo: fonte.modo, gatilho });
     let novoAbs = null;
     try {
-      const pacote = await origem.preparar();
+      const pacote = await fonte.preparar();
       let desfecho;
       try {
         const manifesto = interpretarManifesto(pacote.manifestoBruto);
         const hash = hashManifesto(pacote.manifestoBruto);
         const ativa = lerBaseAtiva(appDb);
         const ativaExiste = ativa && fs.existsSync(absolutoDaRaiz(raiz, ativa.arquivo));
+        // Mesmo manifesto e mesma origem da base em uso: nada a baixar nem a montar. No feed, só o
+        // manifesto foi baixado até aqui.
+        const mesmaBase = !forcar && ativaExiste && ativa.origem === fonte.modo && ativa.hash_manifesto === hash;
 
-        if (!forcar && ativaExiste && ativa.hash_manifesto === hash) {
-          concluirCarga(appDb, id, {
-            resultado: 'sem_alteracao',
-            dataCorte: manifesto.dataCorte,
-            arquivo: ativa.arquivo,
-            hashManifesto: hash,
-          });
-          desfecho = { id, resultado: 'sem_alteracao', dataCorte: manifesto.dataCorte, arquivo: ativa.arquivo, motivo: null };
+        if (mesmaBase) {
+          const resultado = classificarCarga({ hashNovo: hash, hashAtivo: ativa.hash_manifesto });
+          concluirCarga(appDb, id, { resultado, dataCorte: manifesto.dataCorte, arquivo: ativa.arquivo, hashManifesto: hash });
+          desfecho = { id, resultado, dataCorte: manifesto.dataCorte, arquivo: ativa.arquivo, motivo: null, tipoFalha: null };
         } else {
-          await conferirCabecalhos(pacote.pasta);
+          const pasta = pacote.pasta ?? (await pacote.obterPasta());
+          await conferirCabecalhos(pasta);
           fs.mkdirSync(pastaAbs, { recursive: true });
           novoAbs = path.join(pastaAbs, nomeArquivoNovo());
-          await construirBase(novoAbs, pacote.pasta);
+          await construirBase(novoAbs, pasta);
           await validarBase(novoAbs, manifesto);
           if (antesDaTroca) await antesDaTroca();
           const arquivo = relativoARaiz(raiz, novoAbs);
-          ativarBase(appDb, id, { arquivo, origem: origem.modo, dataCorte: manifesto.dataCorte, hashManifesto: hash });
-          desfecho = { id, resultado: 'dado_novo', dataCorte: manifesto.dataCorte, arquivo, motivo: null };
+          ativarBase(appDb, id, { arquivo, origem: fonte.modo, dataCorte: manifesto.dataCorte, hashManifesto: hash });
+          const resultado = classificarCarga({ trocouBase: true });
+          desfecho = { id, resultado, dataCorte: manifesto.dataCorte, arquivo, motivo: null, tipoFalha: null };
         }
       } finally {
         await pacote.liberar();
@@ -211,10 +221,21 @@ export function criarServicoDeCarga({ raiz, appDb, origem, pastaAnalitica, log =
         await removerSePossivel(`${novoAbs}.wal`).catch(() => false);
       }
       const motivo = motivoSeguro(erro, raiz);
-      concluirCarga(appDb, id, { resultado: 'falha', motivo });
-      log.error?.(`[carga] falha: ${motivo}`);
-      return { id, resultado: 'falha', dataCorte: null, arquivo: null, motivo };
+      const tipoFalha = tipoDaFalha(erro);
+      concluirCarga(appDb, id, { resultado: classificarCarga({ erro }), motivo, tipoFalha });
+      log.error?.(`[carga] falha (${tipoFalha}): ${motivo}`);
+      return { id, resultado: 'falha', dataCorte: null, arquivo: null, motivo, tipoFalha };
     }
+  }
+
+  async function carregar(opcoes = {}) {
+    const desfecho = await carregarDe(origem, opcoes);
+    if (desfecho.resultado !== 'falha' || !origemReserva || existeBaseValida()) return desfecho;
+    log.warn?.('[carga] o feed falhou e não há base válida; carregando o snapshot como reserva');
+    const reserva = await carregarDe(origemReserva, { gatilho: opcoes.gatilho });
+    // O desfecho devolvido é o da tentativa principal, que é o que o agendador e o botão precisam
+    // saber; a carga de reserva fica registrada na própria linha dela.
+    return { ...desfecho, reserva };
   }
 
   return {
@@ -232,6 +253,7 @@ export function criarServicoDeCarga({ raiz, appDb, origem, pastaAnalitica, log =
     // Ao subir: carga sem fim de um processo anterior vira falha, e o que sobrou dela é limpo.
     async recuperar() {
       const encerradas = encerrarInterrompidas(appDb);
+      await origem.limparSobras?.().catch((erro) => log.warn?.(`[carga] sobra de download não removida: ${erro.code ?? erro.message}`));
       const limpeza = await limparAntigas();
       return { encerradas, limpeza };
     },

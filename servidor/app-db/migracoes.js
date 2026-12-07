@@ -70,4 +70,16 @@ export const MIGRACOES = [
       CREATE INDEX log_acesso_por_momento ON log_acesso (momento);
     `,
   },
+  {
+    versao: 3,
+    nome: 'tipo-de-falha-da-carga',
+    sql: `
+      -- Tipo da falha de cada execução: rede (o feed não respondeu, que é o modo offline), origem,
+      -- divergencia (arquivo e manifesto não batem, o que dá direito a uma repetição) e interna.
+      -- Execução anterior a esta migração fica sem tipo.
+      ALTER TABLE cargas ADD COLUMN tipo_falha TEXT
+        CHECK (tipo_falha IS NULL OR tipo_falha IN ('rede', 'origem', 'divergencia', 'interna'));
+      CREATE INDEX cargas_por_modo ON cargas (modo, id);
+    `,
+  },
 ];

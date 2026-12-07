@@ -1,0 +1,71 @@
+/*
+ * Tabela comum do portal: painéis, monitoramento e, depois, administração. Linha de 44 px, número
+ * alinhado à direita em algarismos tabulares, cabeçalho fixo e linha de total em 600 sobre o fundo.
+ */
+
+.tabela-bloco {
+  margin-top: var(--espaco-2);
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabela th,
+.tabela td {
+  height: var(--altura-linha-tabela);
+  padding: var(--espaco-1) var(--espaco-2);
+  border-bottom: 1px solid var(--cor-grade);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tabela thead th {
+  position: sticky;
+  top: 0;
+  background: var(--cor-superficie);
+  color: var(--cor-tinta-secundaria);
+  font-weight: var(--peso-semibold);
+}
+
+.tabela tbody th {
+  font-weight: var(--peso-regular);
+}
+
+.tabela tbody tr:hover {
+  background: var(--cor-fundo);
+}
+
+.tabela .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabela tfoot th,
+.tabela tfoot td {
+  background: var(--cor-fundo);
+  font-weight: var(--peso-semibold);
+}
+
+.esqueleto-celula {
+  display: block;
+  height: 0.875rem;
+  border-radius: var(--raio-campo);
+}
+
+.tabela-vazia td {
+  height: auto;
+  padding: var(--espaco-5) var(--espaco-2);
+  color: var(--cor-tinta-secundaria);
+  text-align: center;
+}
+
+/* Celular: colunas por prioridade, sem rolagem lateral. Somem do th e do td juntas. */
+@media (max-width: 767.98px) {
+  .tabela .col-opcional {
+    display: none;
+  }
+}

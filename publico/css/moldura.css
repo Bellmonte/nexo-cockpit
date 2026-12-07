@@ -411,3 +411,63 @@
     animation: none;
   }
 }
+
+/* Aviso flutuante (docs/design.md, seção 3.5): região única de status, centralizada embaixo no
+   celular e no canto inferior direito a partir de 768. Vazia, não ocupa lugar nem recebe clique. */
+.aviso-flutuante {
+  position: fixed;
+  left: var(--espaco-4);
+  right: var(--espaco-4);
+  bottom: calc(var(--espaco-4) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--camada-aviso-flutuante);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.aviso-flutuante .aviso {
+  max-width: 28rem;
+  background: var(--cor-superficie);
+  border-color: var(--cor-borda);
+  box-shadow: var(--sombra-flutuante);
+  color: var(--cor-tinta);
+  pointer-events: auto;
+}
+
+.aviso-flutuante .aviso-erro .icone-pequeno {
+  color: var(--cor-erro);
+}
+
+.aviso-flutuante .aviso-sucesso .icone-pequeno {
+  color: var(--cor-sucesso);
+}
+
+@media (min-width: 768px) {
+  .aviso-flutuante {
+    left: auto;
+    right: var(--espaco-5);
+    bottom: calc(var(--altura-rodape) + var(--espaco-4));
+    justify-content: flex-end;
+  }
+}
+
+/* Selo da base dentro da linha do selo, e faixa de erro geral de tela com o botão de tentar de novo. */
+.selo {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+}
+
+.faixa-erro {
+  margin: 0 0 var(--espaco-4);
+}
+
+.faixa-erro .aviso {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.faixa-erro .aviso p {
+  flex: 1 1 16rem;
+}

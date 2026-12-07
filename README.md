@@ -20,9 +20,12 @@ comercial, com receita bruta e líquida, desconto, custo, margem, quantidade, a 
 receita por linha de produto, porte e região, e Vendedores e regiões, com a tabela de regiões contra o
 peso de mercado e o ranking de vendedores. Os dois têm filtro de período e região guardado no
 endereço da página, mostram a data de corte e a origem da base, e cada gráfico tem a tabela com os
-valores exatos a um toque. Agente, monitoramento, notificações, administração e a página de Power BI
-já têm a tela de pé, com um aviso de construção no lugar do conteúdo, e o conteúdo de cada uma entra
-nas próximas versões. As seções correspondentes deste README estão marcadas como em construção.
+valores exatos a um toque. A base também pode vir do feed diário do gerador, com verificação
+periódica, modo offline e a tela de Monitoramento, com o status da base, o histórico das últimas
+execuções e o botão de atualizar agora para o administrador. Agente, notificações, administração e a
+página de Power BI já têm a tela de pé, com um aviso de construção no lugar do conteúdo, e o conteúdo
+de cada uma entra nas próximas versões. As seções correspondentes deste README estão marcadas como em
+construção.
 
 ## Pré-requisitos
 
@@ -65,10 +68,26 @@ venda) e de um manifesto que traz a contagem de linhas de cada tabela e as somas
 | Modo | De onde lê | Situação |
 |---|---|---|
 | `snapshot` (padrão) | cópia fixa versionada em `dados/snapshot/comercial/`, com data de corte 31-10-2026 | funcionando |
-| `feed` | arquivos que o gerador publica todo dia | em construção |
+| `feed` | arquivos que o gerador publica todo dia, no endereço de `FEED_URL` | funcionando |
 
 O modo é escolhido em `BASE_MODO`. No modo `snapshot` a data é fixa de propósito: a base é de
 demonstração e nunca aparece como atrasada.
+
+### Modo feed
+
+Com `BASE_MODO=feed`, o portal baixa os seis CSVs e o manifesto do endereço em `FEED_URL` (o padrão é
+a pasta pública do gerador-de-dados). A carga roda ao subir, a cada `FEED_INTERVALO_MINUTOS` (padrão
+60) e quando o administrador toca em "Atualizar agora" no Monitoramento, sempre em segundo plano e uma
+de cada vez. A verificação periódica baixa só o manifesto e só busca os CSVs quando ele mudou, pula a
+janela de 06:00 a 06:15 UTC, em que o gerador publica o dia, e, se os arquivos não baterem com o
+manifesto, tenta de novo uma única vez dez minutos depois. Cada arquivo tem até 15 segundos para
+chegar.
+
+A base fica atrasada quando passa do horário de `FEED_TOLERANCIA_UTC` (padrão 08:00 UTC) e a data de
+corte ainda é anterior ao dia de hoje em UTC. Sem acesso ao feed, o portal entra em modo offline e
+segue com a última carga válida; se nunca houve carga, ele sobe com o snapshot versionado, então o
+portal abre mesmo numa máquina sem internet. O selo de cada tela e o Monitoramento mostram em que
+situação a base está, e o histórico de execuções fica na base da aplicação, sobrevivendo ao reinício.
 
 Cada carga grava um arquivo novo em `var/analitica/`, com colunas declaradas uma a uma e todo valor
 em dinheiro como `DECIMAL(18,2)`. O arquivo só passa a valer depois de conferido contra o manifesto
@@ -162,6 +181,16 @@ são copiados para `dados/snapshot/comercial/`.
 - **portal**: entrada só com usuários ativos, sessão que sobrevive a recarregar e termina ao sair,
   eventos de entrada, página e saída no log, restauração que apaga log e sessões, telas sem estilo
   embutido e fontes, ícones e Chart.js servidos pelo próprio portal;
+- **feed**: com um servidor HTTP falso local, sem nenhum acesso à rede, a carga com dado novo, a
+  verificação sem alteração que baixa só o manifesto, o manifesto divergente, a rede fora com e sem
+  base (que sobe com o snapshot em modo offline), o feed respondendo erro, o tempo esgotado e a
+  recuperação ao subir;
+- **regras da carga e do agendador**: a classificação do desfecho, com o desconhecido virando falha,
+  a situação da base, o atraso pela tolerância, a janela de publicação, a repetição única depois de
+  divergência, a trava única e o ciclo perdido numa suspensão da máquina;
+- **monitoramento**: estado e histórico das últimas 7 execuções para analista e administrador, 403
+  com evento no log para o gestor e para o analista que tenta atualizar, e a carga manual do
+  administrador em segundo plano;
 - **painéis**: sem filtro, os totais da Visão geral batem com as somas do manifesto, com diferença
   máxima de R$ 0,01, e cada visual dos dois painéis soma o mesmo total; filtro de período relativo,
   ano, região e personalizado aplicado a todos os visuais, com recusa do filtro inválido; data de
@@ -172,7 +201,7 @@ são copiados para `dados/snapshot/comercial/`.
 
 | Pasta | O que guarda |
 |---|---|
-| `servidor/` | aplicação Express: `rotas/`, `middleware/`, `acesso/` (matriz de acesso e regra por endereço), `paginas/` (moldura comum e conteúdo de cada tela), `paineis/` (filtro e agregações dos painéis), `base-analitica/` (carga e leitura do DuckDB) e `app-db/` (base da aplicação em `node:sqlite`) |
+| `servidor/` | aplicação Express: `rotas/`, `middleware/`, `acesso/` (matriz de acesso e regra por endereço), `paginas/` (moldura comum e conteúdo de cada tela), `paineis/` (filtro e agregações dos painéis), `base-analitica/` (carga, origens snapshot e feed, regras de status e leitura do DuckDB), `tarefas/` (agendador da carga) e `app-db/` (base da aplicação em `node:sqlite`) |
 | `publico/` | arquivos servidos a qualquer visitante, sem etapa de build: estilos, fontes, ícones e scripts das telas abertas a todos os perfis |
 | `restrito/` | scripts de área restrita, que o servidor só entrega a quem tem o perfil |
 | `dados/snapshot/comercial/` | os seis CSVs, o manifesto e o aviso de dado fictício |

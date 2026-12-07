@@ -2,12 +2,76 @@
       <h1>Monitoramento</h1>
       <p class="pergunta">A base está em dia?</p>
     </div>
-    <div class="selo-linha" data-selo-base>
-      <span class="etiqueta etiqueta-esqueleto" aria-hidden="true"></span>
-      <span class="so-leitor">Consultando o estado da base</span>
+    <div class="selo-linha">
+      <span class="selo" data-selo-base>
+        <span class="etiqueta etiqueta-esqueleto" aria-hidden="true"></span>
+        <span class="so-leitor">Consultando o estado da base</span>
+      </span>
+      <p class="gerado-em" id="gerado-em"></p>
     </div>
     <div class="faixa-base" data-faixa-base hidden></div>
-    <section class="bloco estado-vazio" aria-labelledby="estado-vazio-titulo">
-      <h2 id="estado-vazio-titulo">Monitoramento em construção</h2>
-      <p>O status detalhado da base e o histórico das últimas cargas entram numa próxima versão do portal. O selo acima já mostra o estado da base em uso, com a data de corte e a origem.</p>
-    </section>
+    <div class="faixa-erro" id="monitor-erro" hidden>
+      <div class="aviso aviso-erro"><svg class="icone-pequeno" aria-hidden="true" focusable="false"><use href="/img/icones.svg#erro"></use></svg><p>Não foi possível ler o estado da base.</p><button class="botao botao-secundario" type="button">Tentar de novo</button></div>
+    </div>
+    <div class="monitor-grade" id="monitor-conteudo" aria-busy="true">
+      <section class="bloco cartao-status" aria-labelledby="t-status">
+        <h2 id="t-status">Status da base</h2>
+        <div class="status-cabeca" id="status-etiqueta"><span class="etiqueta etiqueta-esqueleto status-esqueleto" aria-hidden="true"></span></div>
+        <p class="status-explicacao" id="status-explicacao"><span class="esqueleto esqueleto-texto" aria-hidden="true"></span></p>
+        <p class="status-corte"><span class="status-corte-rotulo">Data de corte</span> <span class="status-corte-valor" id="status-data-corte"><span class="esqueleto esqueleto-texto" aria-hidden="true"></span></span></p>
+        <dl class="lista-dados">
+          <div>
+            <dt>Última carga bem-sucedida</dt>
+            <dd id="dado-ultima"><span class="esqueleto esqueleto-texto" aria-hidden="true"></span></dd>
+          </div>
+          <div id="linha-proxima" hidden>
+            <dt>Próxima verificação</dt>
+            <dd id="dado-proxima"></dd>
+          </div>
+          <div>
+            <dt>Tolerância de atraso</dt>
+            <dd id="dado-tolerancia"><span class="esqueleto esqueleto-texto" aria-hidden="true"></span></dd>
+          </div>
+          <div>
+            <dt>Modo da base</dt>
+            <dd id="dado-modo"><span class="esqueleto esqueleto-texto" aria-hidden="true"></span></dd>
+          </div>
+        </dl>
+        <p class="nota-fuso">Horários no fuso deste computador.</p>
+        <div class="acoes" id="acao-atualizar" hidden></div>
+      </section>
+      <section class="bloco como-decide" aria-labelledby="t-como-decide">
+        <h2 id="t-como-decide">Como o status é decidido</h2>
+        <p>No modo feed, o portal confere o manifesto do gerador no intervalo configurado e só baixa os seis arquivos quando ele muda. Cada carga é validada contra o manifesto, com a contagem de cada tabela e as somas de valor, antes de entrar em uso.</p>
+        <p>A base fica <strong>atrasada</strong> quando passa do horário de tolerância e a data de corte ainda é anterior ao dia de hoje em UTC. Antes da tolerância, a base do dia anterior ainda conta como em dia, porque o dado do dia pode não ter sido publicado.</p>
+        <p>Se a validação diverge do manifesto, uma nova tentativa roda dez minutos depois. Sem acesso ao feed, o portal entra em <strong>modo offline</strong> e segue com a última carga válida, ou com o snapshot quando nenhuma carga deu certo. Em qualquer falha, a base anterior continua em uso, intacta.</p>
+        <p>No <strong>modo snapshot</strong>, a data de corte é fixa de propósito e a base nunca fica atrasada.</p>
+      </section>
+      <section class="bloco historico" aria-labelledby="t-historico">
+        <h2 id="t-historico">Últimas 7 execuções</h2>
+        <div class="tabela-bloco">
+          <table class="tabela" id="tabela-historico">
+            <caption class="so-leitor">Últimas 7 execuções da carga, da mais recente para a mais antiga</caption>
+            <thead>
+              <tr>
+                <th scope="col">Início</th>
+                <th scope="col" class="col-opcional">Fim</th>
+                <th scope="col" class="num col-opcional">Duração</th>
+                <th scope="col" class="col-opcional">Gatilho</th>
+                <th scope="col">Resultado</th>
+                <th scope="col">Data de corte</th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+            <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+            <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+            <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+            <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+            <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+            <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>

@@ -1,0 +1,181 @@
+/*
+ * Monitoramento (docs/design.md, seção 5.5): cartão de status, explicação de como o status é
+ * decidido e o histórico das últimas execuções. Celular primeiro; a partir de 1280, cartão (5 de 12)
+ * e explicação (7 de 12) lado a lado, histórico na largura toda.
+ */
+
+.gerado-em {
+  color: var(--cor-tinta-suave);
+}
+
+.monitor-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-4);
+}
+
+.monitor-grade h2 {
+  font-size: var(--texto-base);
+  font-weight: var(--peso-semibold);
+  line-height: var(--altura-linha-titulo);
+}
+
+/* Cartão de status */
+.status-cabeca {
+  margin-top: var(--espaco-3);
+}
+
+.etiqueta-grande {
+  min-height: 32px;
+  gap: var(--espaco-2);
+  padding: 0 var(--espaco-3);
+  font-size: var(--texto-base);
+}
+
+.etiqueta-grande .icone-pequeno {
+  width: 20px;
+  height: 20px;
+}
+
+.status-esqueleto {
+  width: 10rem;
+  height: 32px;
+}
+
+.status-explicacao {
+  margin-top: var(--espaco-2);
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-sm);
+}
+
+.status-explicacao .motivo {
+  display: block;
+  margin-bottom: var(--espaco-1);
+  color: var(--cor-erro);
+  overflow-wrap: anywhere;
+}
+
+.status-corte {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--espaco-4);
+}
+
+.status-corte-rotulo {
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-semibold);
+}
+
+.status-corte-valor {
+  font-size: var(--texto-xl);
+  font-weight: var(--peso-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--altura-linha-numero);
+}
+
+.esqueleto-texto {
+  display: inline-block;
+  width: 9rem;
+  height: 1em;
+  border-radius: var(--raio-campo);
+  vertical-align: middle;
+}
+
+.lista-dados {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: var(--espaco-4) 0 0;
+}
+
+.lista-dados dt {
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-semibold);
+}
+
+.lista-dados dd {
+  margin: 0;
+  font-size: var(--texto-sm);
+}
+
+.nota-fuso {
+  margin-top: var(--espaco-3);
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-xs);
+}
+
+.cartao-status .acoes {
+  margin-top: var(--espaco-4);
+}
+
+.cartao-status .botao[aria-disabled="true"] {
+  cursor: progress;
+}
+
+/* Explicação */
+.como-decide p {
+  margin-top: var(--espaco-2);
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-sm);
+  line-height: 1.55;
+}
+
+/* Histórico */
+.historico .etiqueta {
+  white-space: nowrap;
+}
+
+.historico .motivo-linha {
+  display: block;
+  max-width: 32rem;
+  margin-top: var(--espaco-1);
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-xs);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.historico-vazio td {
+  height: auto;
+  padding: var(--espaco-5) var(--espaco-2);
+  color: var(--cor-tinta-secundaria);
+  text-align: center;
+}
+
+/* Celular: o histórico fica com Início, Resultado (com o motivo embaixo) e Data de corte, sem
+   rolagem lateral. */
+@media (max-width: 767.98px) {
+  .historico .tabela {
+    font-size: var(--texto-xs);
+  }
+
+  .historico .tabela th,
+  .historico .tabela td {
+    padding: var(--espaco-1) 3px;
+  }
+}
+
+@media (min-width: 768px) {
+  .lista-dados {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .monitor-grade {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .cartao-status {
+    grid-column: span 5;
+  }
+
+  .como-decide {
+    grid-column: span 7;
+  }
+
+  .historico {
+    grid-column: 1 / -1;
+  }
+}

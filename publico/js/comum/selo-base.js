@@ -12,23 +12,42 @@ const ORIGENS = Object.freeze({
 // Perfis que leem o monitoramento recebem o atalho na faixa. O servidor continua decidindo o acesso.
 const PERFIS_COM_MONITORAMENTO = new Set(['analista', 'administrador']);
 
+// Etiqueta e faixa de cada situação da base (docs/design.md, seção 3.4). A situação vem pronta do
+// servidor, que decide pelas mesmas regras do monitoramento.
 function descrever(saude) {
-  const base = saude?.base ?? null;
-  if (saude?.cargaEmAndamento) {
-    return { tipo: 'neutra', icone: 'carregando', girando: true, texto: 'Atualizando a base' };
+  const data = formatarData(saude?.base?.dataCorte);
+  switch (saude?.situacao) {
+    case 'atualizando':
+    case 'carregando':
+      return { tipo: 'neutra', icone: 'carregando', girando: true, texto: 'Atualizando a base' };
+    case 'demonstracao_data_fixa':
+      return { tipo: 'info', icone: 'informacao', texto: 'Base de demonstração, data fixa' };
+    case 'em_dia':
+      return { tipo: 'sucesso', icone: 'sucesso', texto: 'Em dia' };
+    case 'atrasada':
+      return {
+        tipo: 'atencao',
+        icone: 'alerta',
+        texto: 'Atrasada',
+        faixa: `A base está atrasada. A data de corte ainda é ${data}.`,
+      };
+    case 'falha':
+      return {
+        tipo: 'atencao',
+        icone: 'alerta',
+        texto: 'Usando a última carga válida',
+        faixa: `A última atualização falhou. Os números vêm da carga de ${data}.`,
+      };
+    case 'offline':
+      return {
+        tipo: 'atencao',
+        icone: 'alerta',
+        texto: 'Modo offline',
+        faixa: `Modo offline. Sem acesso ao feed, o portal usa a última carga válida, de ${data}.`,
+      };
+    default:
+      return { tipo: 'erro', icone: 'erro', texto: 'Base indisponível' };
   }
-  if (!base) return { tipo: 'erro', icone: 'erro', texto: 'Base indisponível' };
-  if (base.origem === 'ultima_carga_valida') {
-    return {
-      tipo: 'atencao',
-      icone: 'alerta',
-      texto: 'Usando a última carga válida',
-      faixa: `A última atualização falhou. Os números vêm da carga de ${formatarData(base.dataCorte)}.`,
-    };
-  }
-  if (saude.modo === 'snapshot') return { tipo: 'info', icone: 'informacao', texto: 'Base de demonstração, data fixa' };
-  // O acompanhamento do feed (em dia, atrasada, offline) ainda não existe no servidor.
-  return { tipo: 'neutra', icone: 'informacao', texto: 'Acompanhamento do feed em construção' };
 }
 
 function linhaDeOrigem(saude) {
@@ -49,7 +68,8 @@ function mostrarFaixa(faixa, texto) {
     return;
   }
   const conteudo = [texto];
-  if (PERFIS_COM_MONITORAMENTO.has(document.body.dataset.perfil)) {
+  const naPropriaTela = window.location.pathname.startsWith('/monitoramento');
+  if (PERFIS_COM_MONITORAMENTO.has(document.body.dataset.perfil) && !naPropriaTela) {
     conteudo.push(el('a', { atributos: { href: '/monitoramento' } }, 'Ver monitoramento'));
   }
   faixa.replaceChildren(

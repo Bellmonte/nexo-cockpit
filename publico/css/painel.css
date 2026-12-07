@@ -82,13 +82,6 @@
 }
 
 /* Selo da base e resumo do filtro */
-.selo {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espaco-2) var(--espaco-3);
-}
-
 .resumo-filtro {
   display: inline-flex;
   flex-wrap: wrap;
@@ -100,19 +93,6 @@
   display: inline-flex;
   align-items: center;
   gap: var(--espaco-1);
-}
-
-.faixa-erro {
-  margin: 0 0 var(--espaco-4);
-}
-
-.faixa-erro .aviso {
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.faixa-erro .aviso p {
-  flex: 1 1 16rem;
 }
 
 /* Indicadores */
@@ -333,60 +313,7 @@
   overflow: auto;
 }
 
-/* Tabelas */
-.tabela-bloco {
-  margin-top: var(--espaco-2);
-}
-
-.tabela {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--texto-sm);
-  font-variant-numeric: tabular-nums;
-}
-
-.tabela th,
-.tabela td {
-  height: var(--altura-linha-tabela);
-  padding: var(--espaco-1) var(--espaco-2);
-  border-bottom: 1px solid var(--cor-grade);
-  text-align: left;
-  vertical-align: middle;
-}
-
-.tabela thead th {
-  position: sticky;
-  top: 0;
-  background: var(--cor-superficie);
-  color: var(--cor-tinta-secundaria);
-  font-weight: var(--peso-semibold);
-}
-
-.tabela tbody th {
-  font-weight: var(--peso-regular);
-}
-
-.tabela tbody tr:hover {
-  background: var(--cor-fundo);
-}
-
-.tabela .num {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.tabela tfoot th,
-.tabela tfoot td {
-  background: var(--cor-fundo);
-  font-weight: var(--peso-semibold);
-}
-
-.esqueleto-celula {
-  display: block;
-  height: 0.875rem;
-  border-radius: var(--raio-campo);
-}
-
+/* Diferença contra o peso de mercado */
 .variacao-acima {
   color: var(--cor-sucesso);
   font-weight: var(--peso-semibold);
@@ -395,13 +322,6 @@
 .variacao-abaixo {
   color: var(--cor-erro);
   font-weight: var(--peso-semibold);
-}
-
-.tabela-vazia td {
-  height: auto;
-  padding: var(--espaco-5) var(--espaco-2);
-  color: var(--cor-tinta-secundaria);
-  text-align: center;
 }
 
 /* Ranking: cabeçalho que ordena e barra de dado atrás da receita */
@@ -456,7 +376,6 @@ th[aria-sort="ascending"] .ordenar .icone-pequeno {
   font-size: var(--texto-xs);
 }
 
-/* Celular: colunas por prioridade, sem rolagem lateral. Somem do th e do td juntas. */
 /* Valor de dinheiro nas tabelas do P2: cheio a partir de 768; no celular, o abreviado fica à vista
    e o cheio continua lido pelo leitor de tela. */
 .valor-curto {
@@ -464,10 +383,6 @@ th[aria-sort="ascending"] .ordenar .icone-pequeno {
 }
 
 @media (max-width: 767.98px) {
-  .tabela .col-opcional {
-    display: none;
-  }
-
   .tabela {
     font-size: var(--texto-xs);
   }

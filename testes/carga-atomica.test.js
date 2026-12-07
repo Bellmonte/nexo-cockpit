@@ -193,12 +193,14 @@ describe('carga da base analítica', () => {
     await conferirBaseAnteriorIntacta(antes, r);
   });
 
-  test('o modo feed ainda em construção falha sem tocar na base anterior', async () => {
+  test('no modo feed sem rede, a falha não toca na base anterior', async () => {
     const antes = await estadoAntes();
     ctx.fechar();
     ctx = criarContextoTeste(raiz, { BASE_MODO: 'feed' });
     const r = await ctx.carga.executar({ gatilho: 'subida' });
-    assert.match(r.motivo, /feed ainda está em construção/);
+    assert.equal(r.tipoFalha, 'rede');
+    assert.match(r.motivo, /sem acesso ao feed ao baixar _manifesto\.json/);
+    assert.equal(r.reserva, undefined, 'com base válida, o snapshot de reserva não entra');
     await conferirBaseAnteriorIntacta(antes, r);
   });
 

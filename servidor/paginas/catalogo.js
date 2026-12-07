@@ -10,7 +10,7 @@ export const TELAS = Object.freeze([
     menu: 'visao-geral',
     scripts: ['/js/paginas/inicio.js'],
     classicos: ['/js/vendor/chart.umd.min.js'],
-    estilos: ['/css/painel.css'],
+    estilos: ['/css/tabela.css', '/css/painel.css'],
     preCarregarFonte: true,
   },
   {
@@ -21,7 +21,7 @@ export const TELAS = Object.freeze([
     menu: 'vendedores-e-regioes',
     scripts: ['/js/paginas/vendedores-e-regioes.js'],
     classicos: ['/js/vendor/chart.umd.min.js'],
-    estilos: ['/css/painel.css'],
+    estilos: ['/css/tabela.css', '/css/painel.css'],
   },
   { rota: '/agente', arquivo: 'agente.html', titulo: 'Agente', area: 'agente', menu: 'agente', scripts: [] },
   {
@@ -41,6 +41,7 @@ export const TELAS = Object.freeze([
     menu: 'monitoramento',
     // Código de área restrita não fica em publico/: sai pela rota que confere o perfil.
     scripts: ['/restrito/js/paginas/monitoramento.js'],
+    estilos: ['/css/tabela.css', '/css/monitoramento.css'],
   },
   { rota: '/power-bi', arquivo: 'power-bi.html', titulo: 'Power BI', area: 'power_bi', menu: 'power-bi', scripts: [] },
   {

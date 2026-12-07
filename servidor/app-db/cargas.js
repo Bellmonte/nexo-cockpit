@@ -6,12 +6,12 @@ export function iniciarCarga(db, { modo, gatilho }) {
   return Number(r.lastInsertRowid);
 }
 
-function gravarFim(db, id, { resultado, dataCorte = null, arquivo = null, hashManifesto = null, motivo = null }) {
+function gravarFim(db, id, { resultado, dataCorte = null, arquivo = null, hashManifesto = null, motivo = null, tipoFalha = null }) {
   db.prepare(
     `UPDATE cargas
-        SET fim = ?, resultado = ?, data_corte = ?, arquivo = ?, hash_manifesto = ?, motivo = ?
+        SET fim = ?, resultado = ?, data_corte = ?, arquivo = ?, hash_manifesto = ?, motivo = ?, tipo_falha = ?
       WHERE id = ?`,
-  ).run(agoraIso(), resultado, dataCorte, arquivo, hashManifesto, motivo, id);
+  ).run(agoraIso(), resultado, dataCorte, arquivo, hashManifesto, motivo, resultado === 'falha' ? tipoFalha : null, id);
 }
 
 export function concluirCarga(db, id, desfecho) {
@@ -45,10 +45,40 @@ export function lerBaseAtiva(db) {
 export function ultimasCargas(db, limite = 7) {
   return db
     .prepare(
-      `SELECT id, modo, gatilho, inicio, fim, resultado, data_corte, motivo
+      `SELECT id, modo, gatilho, inicio, fim, resultado, data_corte, motivo, tipo_falha
          FROM cargas ORDER BY id DESC LIMIT ?`,
     )
     .all(limite);
+}
+
+// Última execução concluída de um modo. É ela que decide se o portal está em falha ou offline: a
+// carga de reserva pelo snapshot, feita quando o feed não responde, não apaga a falha do feed.
+export function ultimaConcluida(db, modo) {
+  return (
+    db
+      .prepare(
+        `SELECT id, modo, gatilho, inicio, fim, resultado, data_corte, motivo, tipo_falha
+           FROM cargas WHERE modo = ? AND fim IS NOT NULL ORDER BY id DESC LIMIT 1`,
+      )
+      .get(modo) ?? null
+  );
+}
+
+// Última execução que terminou bem, com dado novo ou sem alteração.
+export function ultimaBemSucedida(db) {
+  return (
+    db
+      .prepare(
+        `SELECT id, modo, inicio, fim, resultado, data_corte
+           FROM cargas WHERE resultado IN ('dado_novo', 'sem_alteracao') ORDER BY id DESC LIMIT 1`,
+      )
+      .get() ?? null
+  );
+}
+
+// Execução em andamento, se houver: a mais recente sem fim.
+export function cargaEmAndamento(db) {
+  return db.prepare('SELECT id, gatilho, inicio FROM cargas WHERE fim IS NULL ORDER BY id DESC LIMIT 1').get() ?? null;
 }
 
 // Arquivos das últimas cargas com dado novo, que são os que a retenção guarda.
@@ -67,7 +97,8 @@ export function arquivosRetidos(db, quantidade) {
 export function encerrarInterrompidas(db) {
   const r = db
     .prepare(
-      `UPDATE cargas SET fim = ?, resultado = 'falha', motivo = 'carga interrompida antes de terminar'
+      `UPDATE cargas SET fim = ?, resultado = 'falha', motivo = 'carga interrompida antes de terminar',
+              tipo_falha = 'interna'
         WHERE fim IS NULL`,
     )
     .run(agoraIso());

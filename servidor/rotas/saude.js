@@ -1,45 +1,25 @@
-// GET /api/saude: estado da base analítica em uso, para o portal e para quem sobe o projeto
-// conferir que a carga deu certo.
+// GET /api/saude: estado da base analítica em uso, para o selo de todas as telas e para quem sobe o
+// projeto conferir que a carga deu certo. A situação segue classificacao.js.
 import { Router } from 'express';
-import { lerBaseAtiva, ultimasCargas } from '../app-db/cargas.js';
-
-// Origem exibida ao usuário: a base ativa veio do feed ou do snapshot, e quando a tentativa mais
-// recente falhou o portal está mostrando a última carga válida.
-function origemExibida(ativa, ultima) {
-  if (!ativa) return null;
-  if (ultima?.resultado === 'falha') return 'ultima_carga_valida';
-  return ativa.origem;
-}
-
-function situacao(modo, ativa, emAndamento) {
-  if (!ativa) return emAndamento ? 'carregando' : 'sem_base';
-  // No modo snapshot a data é fixa de propósito e a base nunca fica atrasada.
-  if (modo === 'snapshot') return 'demonstracao_data_fixa';
-  return 'em_construcao';
-}
+import { ultimasCargas } from '../app-db/cargas.js';
+import { estadoDaBase } from '../base-analitica/estado.js';
+import { resultadoDoRegistro } from '../base-analitica/classificacao.js';
 
 export function rotaSaude({ appDb, config, carga }) {
   const rota = Router();
   rota.get('/saude', (req, res) => {
-    const ativa = lerBaseAtiva(appDb);
+    const estado = estadoDaBase({ appDb, config, carga });
     const [ultima] = ultimasCargas(appDb, 1);
-    const emAndamento = carga.emAndamento();
     res.set('Cache-Control', 'no-store');
-    res.status(ativa ? 200 : 503).json({
-      status: ativa ? 'ok' : 'indisponivel',
-      modo: config.base.modo,
-      situacao: situacao(config.base.modo, ativa, emAndamento),
-      cargaEmAndamento: emAndamento,
-      base: ativa
-        ? {
-            origem: origemExibida(ativa, ultima),
-            dataCorte: ativa.data_corte,
-            ativadaEm: ativa.ativada_em,
-          }
-        : null,
+    res.status(estado.ativa ? 200 : 503).json({
+      status: estado.ativa ? 'ok' : 'indisponivel',
+      modo: estado.modo,
+      situacao: estado.situacao,
+      cargaEmAndamento: estado.emAndamento,
+      base: estado.base,
       ultimaCarga: ultima
         ? {
-            resultado: ultima.resultado ?? 'em_andamento',
+            resultado: resultadoDoRegistro(ultima),
             inicio: ultima.inicio,
             fim: ultima.fim,
             dataCorte: ultima.data_corte,

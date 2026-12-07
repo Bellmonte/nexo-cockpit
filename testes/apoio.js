@@ -29,9 +29,18 @@ export function logSilencioso() {
   return { linhas, info: gravar('info'), warn: gravar('warn'), error: gravar('error') };
 }
 
-export function criarContextoTeste(raiz, env = {}) {
+// Nenhum teste sai para a rede: o endereço padrão do feed nos testes é uma porta local onde nada
+// escuta, e o teste que precisa de feed sobe o servidor falso de feed-falso.js.
+export const FEED_SEM_REDE = 'http://127.0.0.1:1/';
+
+export function criarContextoTeste(raiz, env = {}, opcoes = {}) {
   const log = logSilencioso();
-  const ctx = criarContexto({ raiz, config: lerConfig({ BASE_MODO: 'snapshot', ...env }), log });
+  const ctx = criarContexto({
+    raiz,
+    config: lerConfig({ BASE_MODO: 'snapshot', FEED_URL: FEED_SEM_REDE, ...env }),
+    log,
+    ...opcoes,
+  });
   return { ...ctx, log };
 }
 
@@ -64,8 +73,8 @@ export async function contarLinhas(conexao, tabela) {
 
 // Portal de pé numa porta livre, com a página estática e os scripts restritos do projeto e os
 // dados na raiz temporária. Devolve o endereço e uma função para derrubar tudo.
-export async function subirPortal(raiz) {
-  const ctx = criarContextoTeste(raiz);
+export async function subirPortal(raiz, env = {}, opcoes = {}) {
+  const ctx = criarContextoTeste(raiz, env, opcoes);
   const app = criarApp({ ...ctx, raiz: RAIZ_PROJETO });
   const servidor = await new Promise((ok) => {
     const s = app.listen(0, '127.0.0.1', () => ok(s));

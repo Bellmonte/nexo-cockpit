@@ -120,7 +120,8 @@ export function paginaComMoldura({
 ${conteudo}
   </main>
 </div>
-<footer class="rodape">${RODAPE}</footer>`;
+<footer class="rodape">${RODAPE}</footer>
+<div class="aviso-flutuante" id="aviso-flutuante" role="status" aria-live="polite"></div>`;
   return documento({
     titulo,
     classeCorpo: 'pagina-portal',

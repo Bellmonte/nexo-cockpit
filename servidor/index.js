@@ -1,5 +1,5 @@
 // Subida do portal: fixa o diretório de trabalho na raiz do projeto, abre a base da aplicação,
-// começa a ouvir e roda a carga da base analítica em segundo plano.
+// começa a ouvir e liga o agendador da carga, que roda em segundo plano.
 import { RAIZ_PROJETO } from './caminhos.js';
 import { lerConfig } from './config.js';
 import { criarApp } from './app.js';
@@ -20,10 +20,8 @@ const app = criarApp(ctx);
 
 const servidor = app.listen(config.porta, () => {
   console.log(`[servidor] Nexo em http://localhost:${config.porta} (base em modo ${config.base.modo})`);
-  ctx.carga
-    .recuperar()
-    .then(() => ctx.carga.executar({ gatilho: 'subida' }))
-    .catch((erro) => console.error('[servidor] a carga ao subir não terminou:', erro));
+  // Recuperação, primeira carga e, no modo feed, a verificação periódica, tudo em segundo plano.
+  ctx.agendador.iniciar().catch((erro) => console.error('[servidor] a carga ao subir não terminou:', erro));
 });
 
 servidor.on('error', (erro) => {
