@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import { entrarComo, limparRaiz, pedir, prepararRaiz, subirPortal } from './apoio.js';
+import { estatico } from '../servidor/estaticos.js';
 
 const ESTADO = '/api/monitoramento/estado';
 const ATUALIZAR = '/api/monitoramento/atualizar';
@@ -121,7 +122,7 @@ describe('monitoramento', () => {
       assert.equal(r.status, 200);
       const html = await r.text();
       assert.match(html, /<h1>Monitoramento<\/h1>/);
-      assert.match(html, /\/restrito\/js\/paginas\/monitoramento\.js/);
+      assert.ok(html.includes(estatico('/restrito/js/paginas/monitoramento.js')));
       assert.match(html, /id="aviso-flutuante" role="status"/);
       assert.match(html, /Últimas 7 execuções/);
     }

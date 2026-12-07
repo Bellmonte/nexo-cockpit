@@ -591,3 +591,11 @@ th[aria-sort="ascending"] .ordenar .icone-pequeno {
     text-overflow: ellipsis;
   }
 }
+
+/* Quando o bloco do ranking é estreito, a coluna Região do vendedor some (tabela.css) e a região volta
+   para a segunda linha do nome, como no celular. */
+@container (max-width: 719.98px) {
+  .vendedor-regiao {
+    display: block;
+  }
+}

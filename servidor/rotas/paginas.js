@@ -1,13 +1,13 @@
 // Páginas do portal. A autorização acontece aqui, antes de qualquer conteúdo, pela mesma matriz
 // da API: sem sessão vai para a entrada, fora do perfil recebe 403 com a página de acesso negado e
 // o evento no log, e falha ao descobrir o perfil também nega.
-import path from 'node:path';
 import { Router } from 'express';
 import { registrarEvento } from '../app-db/log-acesso.js';
 import { contarNaoLidas } from '../app-db/notificacoes.js';
 import { pode } from '../acesso/matriz.js';
 import { areaDaPagina, normalizarCaminho } from '../acesso/rotas.js';
 import { registrarNegacao } from '../middleware/acesso.js';
+import { arquivoNaoEncontrado, estaticos } from '../estaticos.js';
 import { ARQUIVOS_RESTRITOS, TELAS } from '../paginas/catalogo.js';
 import {
   carregarTelas,
@@ -20,6 +20,7 @@ import {
 import { sair } from './sessao.js';
 
 const TELA_POR_ROTA = new Map(TELAS.map((t) => [t.rota, t]));
+const COM_EXTENSAO = /\.[a-z0-9]{1,8}$/;
 
 function enviarHtml(res, status, html) {
   // A página leva o nome de quem está na sessão, então não fica em cache.
@@ -43,7 +44,7 @@ function irParaEntrada(req, res) {
   res.redirect(302, req.acesso?.tinhaCookie ? '/entrada?motivo=sessao' : '/entrada');
 }
 
-export function rotaPaginas({ appDb, raiz }) {
+export function rotaPaginas({ appDb }) {
   const conteudos = carregarTelas();
   const rota = Router();
 
@@ -55,8 +56,11 @@ export function rotaPaginas({ appDb, raiz }) {
 
   // Script de área restrita: mesma regra da página da área. O gestor não baixa o código do
   // monitoramento, por exemplo.
+  // O endereço pode vir com o hash no nome: a regra é a do arquivo sem hash, e o conteúdo sai da
+  // memória, já com os imports apontando para os nomes com hash.
   rota.get('/restrito/*caminho', (req, res, next) => {
-    const caminho = normalizarCaminho(req.path);
+    const normalizado = normalizarCaminho(req.path);
+    const caminho = normalizado === null ? null : estaticos().semHash(normalizado);
     const restrito = caminho === null ? undefined : ARQUIVOS_RESTRITOS.get(caminho);
     if (!restrito) {
       next();
@@ -72,13 +76,19 @@ export function rotaPaginas({ appDb, raiz }) {
       res.status(401).type('text').send('Sessão encerrada.');
       return;
     }
-    res.type('text/javascript').sendFile(path.join(raiz, restrito.arquivo));
+    res.type('text/javascript').send(estaticos().achar(caminho).conteudo);
   });
 
   rota.get('/{*caminho}', (req, res, next) => {
     const caminho = normalizarCaminho(req.path);
     if (caminho === null) {
       res.status(400).type('text').send('Endereço inválido.');
+      return;
+    }
+    // Endereço com extensão que não é estático conhecido nem página (RNF-26): 404 curto, sem montar a
+    // página de não encontrado e sem cache.
+    if (COM_EXTENSAO.test(caminho)) {
+      arquivoNaoEncontrado(res);
       return;
     }
     const { usuario, falha } = req.acesso ?? {};

@@ -8,6 +8,14 @@
   color: var(--cor-tinta-suave);
 }
 
+/* No celular o "Gerado em" fica na linha de baixo, com a linha reservada antes de o texto chegar. */
+@media (max-width: 767.98px) {
+  .gerado-em {
+    flex-basis: 100%;
+    min-height: 1.125rem;
+  }
+}
+
 .monitor-grade {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -10,6 +10,7 @@ import { POR_PAGINA, criarEvento } from '../servidor/app-db/notificacoes.js';
 import { pode } from '../servidor/acesso/matriz.js';
 import { eventosDaCarga } from '../servidor/notificacoes/eventos.js';
 import { criarContextoTeste, entrarComo, limparRaiz, pedir, prepararRaiz, subirPortal } from './apoio.js';
+import { estatico } from '../servidor/estaticos.js';
 
 const TOLERANCIA = '08:00';
 
@@ -374,7 +375,7 @@ describe('API e página', () => {
     const html = await r.text();
     assert.match(html, /id="abrir-sino" aria-label="Notificações, 2 não lidas" aria-expanded="false" aria-controls="sino-painel" data-atual="true"/);
     assert.match(html, /<span class="sino-contador" id="sino-contador" aria-hidden="true">2<\/span>/);
-    assert.match(html, /src="\/js\/paginas\/notificacoes\.js"/);
+    assert.ok(html.includes(`src="${estatico('/js/paginas/notificacoes.js')}"`));
     assert.match(html, /Marcar todas como lidas/);
 
     // Fora da página de Notificações o sino não fica marcado como atual.

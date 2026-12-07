@@ -519,8 +519,9 @@ no snapshot); acima de 50 linhas, entra a paginação de 5.8.
 colunas) e tabela de regiões (7 de 12) na primeira linha, com 340 px, e o ranking na largura toda
 abaixo. A página rola.
 
-No celular, as tabelas mantêm a semântica de tabela e escondem colunas por prioridade, sem rolagem
-lateral. Regiões fica com Região, Receita líquida, Participação e Diferença. O ranking fica com
+No celular e no tablet, e em qualquer bloco com menos de 720 px de largura, as tabelas mantêm a
+semântica de tabela e escondem colunas por prioridade, sem rolagem lateral. A 1280, a tabela de
+regiões fica nas mesmas quatro colunas descritas abaixo. Regiões fica com Região, Receita líquida, Participação e Diferença. O ranking fica com
 Posição, Vendedor (com a região numa segunda linha em 12 px), Receita líquida e Margem %. As colunas
 escondidas somem do `th` e do `td` juntas.
 
@@ -822,7 +823,8 @@ puxar dependência nova.
 
 No eixo do tempo, o mês aparece como "nov/23", e o Chart.js pula rótulos sozinho quando não cabem.
 Barras horizontais saem ordenadas do maior para o menor, menos porte (Grande, Médio, Pequeno), que
-segue a ordem natural.
+segue a ordem natural. Quando o nome da categoria e o rótulo da ponta passam de 55% da largura do
+gráfico, o nome sobe para cima da barra, e a barra usa a largura inteira do bloco.
 
 **Resumo para leitor de tela.** O `canvas` leva `role="img"` e um `aria-label` escrito a partir do
 dado, refeito a cada filtro. Modelos, com valores ilustrativos:

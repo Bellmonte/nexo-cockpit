@@ -115,6 +115,7 @@ projeto ao estado de recém-clonado.
 | `npm run restaurar-demo` | volta os usuários de demonstração ao estado inicial, apaga quem foi criado pela administração, encerra as sessões abertas e apaga o log de acesso, as notificações e os feedbacks |
 | `npm run atualizar-snapshot -- --gerador <pasta>` | regera o snapshot com o gerador-de-dados (ver abaixo) |
 | `npm run copiar-recursos` | copia de novo as fontes, o sprite de ícones e o Chart.js das dependências para `publico/` (ver abaixo) |
+| `npm run medir` | mede as telas num Chrome já instalado: tempos em perfil de celular com rede lenta, axe-core, rolagem lateral e alvos de toque (ver [docs/desempenho.md](docs/desempenho.md)) |
 
 ### Usuários de demonstração
 
@@ -155,6 +156,16 @@ dependências de desenvolvimento (`@fontsource-variable/inter`, `@fontsource/jet
 mudar de versão; um teste confere que o que está versionado é igual ao que o script gera. O Chart.js
 só é carregado nas duas páginas de painel.
 
+### Cache dos estáticos
+
+Não há etapa de build. Ao subir, o servidor lê `publico/` e os scripts de `restrito/`, reescreve as
+referências entre eles e serve cada arquivo com o hash do conteúdo no nome, como
+`/css/base.<hash>.css`, com dez caracteres de hash. O nome com hash tem cache de um ano, marcado como imutável, e a página
+sempre pede o nome atual, então uma versão nova nunca se mistura com uma velha no navegador. O nome
+sem hash continua respondendo, revalidado a cada pedido, e caminho com extensão que não existe
+responde 404. Por isso, **arquivo editado em `publico/` ou `restrito/` só passa a valer depois de
+reiniciar o servidor**.
+
 ### Regerar o snapshot
 
 O snapshot é gerado com `--hoje 2026-10-31`, e o gerador é determinístico, então o resultado é o
@@ -185,6 +196,11 @@ são copiados para `dados/snapshot/comercial/`.
   anexar outra base, extensão e mudança de configuração;
 - **servidor**: `/api/saude`, página estática e política de segurança de conteúdo sem origem de
   terceiro;
+- **estáticos e cache**: toda página e todo módulo que ela puxa pedem só nomes com hash, e todos
+  existem; cache de um ano e imutável no nome com hash, revalidação no nome sem hash e página sem
+  cache; script de área restrita pelo nome com hash só para o perfil; 404 curto para extensão que não
+  existe; compressão em página, folha, módulo, sprite e resposta da API acima de 1 KB; e o hash que
+  muda junto com o de quem importa o arquivo alterado;
 - **base da aplicação**: modo WAL, migração, usuários de demonstração e restauração;
 - **autorização**: a matriz de acesso perfil por perfil nas páginas, na API e no código de área
   restrita, o 403 com o evento no log, variações do endereço que tentam escapar da regra, e a

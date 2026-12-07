@@ -162,12 +162,59 @@ export function configPonte({ rotulos, intervalos, deducao, textos }) {
   };
 }
 
+// Nome acima da barra, para o bloco estreito. Quando o nome e o rótulo da ponta juntos tomariam mais
+// que esta fração da largura do gráfico, o nome sai da esquerda e sobe para cima da barra, e a barra
+// fica com toda a largura que o rótulo deixa. Acontece nos blocos de 4 de 12 colunas a 1280, no tablet
+// e no celular; a 1920 o nome continua à esquerda.
+const FRACAO_NOMES_AO_LADO = 0.55;
+const RESPIRO_NOME = 3;
+
+function pluginNomeAcima(decidir) {
+  return {
+    id: 'nomeAcima',
+    beforeLayout(chart) {
+      chart.$nomeAcima = decidir(chart);
+    },
+    // Com o nome acima, cada vaga de categoria guarda uma linha de texto além da barra: com muitas
+    // categorias (as cinco regiões), a barra afina em vez de o nome encostar na barra de cima.
+    afterLayout(chart) {
+      const conjuntos = chart.data.datasets;
+      const vaga = chart.chartArea.height / Math.max(1, chart.data.labels.length);
+      const livre = Math.floor((vaga - ALTURA_LINHA_ROTULO - RESPIRO_NOME * 2) / Math.max(1, conjuntos.length));
+      for (const conjunto of conjuntos) {
+        conjunto.$espessura ??= conjunto.maxBarThickness;
+        conjunto.maxBarThickness = chart.$nomeAcima ? Math.max(6, Math.min(conjunto.$espessura, livre)) : conjunto.$espessura;
+      }
+    },
+    afterDatasetsDraw(chart) {
+      if (!chart.$nomeAcima) return;
+      const { ctx } = chart;
+      ctx.save();
+      ctx.font = `12px ${FAMILIA}`;
+      ctx.fillStyle = CORES.tintaSecundaria;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      chart.data.labels.forEach((nome, j) => {
+        let topo = Infinity;
+        chart.data.datasets.forEach((_, i) => {
+          const meta = chart.getDatasetMeta(i);
+          const barra = meta.hidden ? undefined : meta.data[j];
+          if (barra) topo = Math.min(topo, barra.y - barra.height / 2);
+        });
+        if (Number.isFinite(topo)) ctx.fillText(nome, chart.chartArea.left, topo - RESPIRO_NOME);
+      });
+      ctx.restore();
+    },
+  };
+}
+
 // Barras horizontais com uma ou duas séries e o rótulo escrito na ponta.
 export function configBarrasHorizontais({ rotulos, series }) {
   const reserva = larguraDosRotulos(series.flatMap((s) => s.textos)) + 12;
-  // O Chart.js limita a largura do eixo de categorias e corta o nome quando o bloco é estreito;
-  // aqui o eixo fica com a largura do maior nome, e quem encolhe é a barra.
+  // Com o nome ao lado, o eixo fica com a largura do maior nome e quem encolhe é a barra; o Chart.js
+  // cortaria o nome se decidisse sozinho.
   const larguraDosNomes = larguraMaxima(rotulos, `12px ${FAMILIA}`) + 12;
+  const nomeAcima = (chart) => larguraDosNomes + reserva > chart.width * FRACAO_NOMES_AO_LADO;
   return {
     type: 'bar',
     data: {
@@ -180,18 +227,25 @@ export function configBarrasHorizontais({ rotulos, series }) {
         maxBarThickness: series.length > 1 ? 16 : 24,
       })),
     },
+    plugins: [pluginNomeAcima(nomeAcima)],
     options: {
       indexAxis: 'y',
-      layout: { padding: { right: reserva } },
+      // Com o nome acima, a primeira barra precisa de uma linha livre em cima.
+      layout: { padding: (c) => ({ right: reserva, top: c.chart.$nomeAcima ? 16 : 0 }) },
       plugins: { tooltip: dicaMoeda },
       scales: {
         x: { display: false, beginAtZero: true },
         y: {
           grid: { display: false },
           border: { display: false },
-          ticks: { color: CORES.tintaSecundaria },
+          ticks: {
+            color: CORES.tintaSecundaria,
+            callback(valor) {
+              return this.chart.$nomeAcima ? '' : this.getLabelForValue(valor);
+            },
+          },
           afterFit: (escala) => {
-            escala.width = larguraDosNomes;
+            escala.width = escala.chart.$nomeAcima ? 0 : larguraDosNomes;
           },
         },
       },

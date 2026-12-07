@@ -5,6 +5,9 @@
 
 .tabela-bloco {
   margin-top: var(--espaco-2);
+  /* A prioridade de coluna olha a largura do bloco: a tabela de regiões a 1280 e as tabelas do
+     tablet ficam num bloco estreito mesmo com a janela larga. */
+  container-type: inline-size;
 }
 
 .tabela {
@@ -63,9 +66,23 @@
   text-align: center;
 }
 
-/* Celular: colunas por prioridade, sem rolagem lateral. Somem do th e do td juntas. */
+/* Colunas por prioridade, sem rolagem lateral. Somem do th e do td juntas: no celular, e em qualquer
+   bloco de tabela com menos de 720 px. A tabela de usuários não fica num bloco de tabela, então segue
+   a janela até o desktop. */
 @media (max-width: 767.98px) {
   .tabela .col-opcional {
+    display: none;
+  }
+}
+
+@container (max-width: 719.98px) {
+  .tabela .col-opcional {
+    display: none;
+  }
+}
+
+@media (max-width: 1279.98px) {
+  .tabela-usuarios .col-opcional {
     display: none;
   }
 }

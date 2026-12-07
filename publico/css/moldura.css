@@ -598,6 +598,17 @@
   gap: var(--espaco-2) var(--espaco-3);
 }
 
+/* No celular a etiqueta e a linha de origem ficam sempre empilhadas, e o esqueleto já ocupa as duas
+   linhas: o conteúdo abaixo não pula quando o estado da base chega. */
+@media (max-width: 767.98px) {
+  .selo {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--espaco-2);
+    min-height: 3.125rem;
+  }
+}
+
 .faixa-erro {
   margin: 0 0 var(--espaco-4);
 }

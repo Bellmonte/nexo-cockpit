@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import { centavosDeNumero, centavosDeTexto } from '../servidor/base-analitica/manifesto.js';
 import { entrarComo, lerManifestoJson, limparRaiz, pedir, prepararRaiz, subirPortal } from './apoio.js';
+import { estatico } from '../servidor/estaticos.js';
 
 const P1 = '/api/paineis/visao-geral';
 const P2 = '/api/paineis/vendedores-e-regioes';
@@ -179,8 +180,8 @@ describe('com a base do snapshot carregada', () => {
       const r = await pedir(portal.base, rota, { cookie: gestor });
       assert.equal(r.status, 200);
       const html = await r.text();
-      assert.match(html, /<script defer src="\/js\/vendor\/chart\.umd\.min\.js"><\/script>/);
-      assert.match(html, /<link rel="stylesheet" href="\/css\/painel\.css">/);
+      assert.ok(html.includes(`<script defer src="${estatico('/js/vendor/chart.umd.min.js')}"></script>`));
+      assert.ok(html.includes(`<link rel="stylesheet" href="${estatico('/css/painel.css')}">`));
       assert.match(html, /id="filtros"/);
       assert.doesNotMatch(html, /<!-- filtros -->/);
       assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org)/, 'nenhuma origem externa');

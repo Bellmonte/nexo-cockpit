@@ -1,8 +1,8 @@
 // Montagem da aplicação Express, separada da subida para que os testes usem a mesma montagem.
-import path from 'node:path';
 import compression from 'compression';
 import express from 'express';
 import helmet from 'helmet';
+import { servirEstaticos } from './estaticos.js';
 import { carregarSessao, protegerApi } from './middleware/acesso.js';
 import { naoEncontrado, tratarErro } from './middleware/erros.js';
 import { rotaAdministracao } from './rotas/administracao.js';
@@ -25,7 +25,7 @@ export const DIRETIVAS_CSP = Object.freeze({
   frameAncestors: ["'none'"],
 });
 
-export function criarApp({ raiz, appDb, config, carga, agendador, leitor }) {
+export function criarApp({ appDb, config, carga, agendador, leitor }) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -39,15 +39,9 @@ export function criarApp({ raiz, appDb, config, carga, agendador, leitor }) {
   app.use(compression());
 
   // Arquivos públicos (estilo, fonte, ícone e o script das telas abertas a todos) não dependem de
-  // sessão. O código de área restrita não mora em publico/ e sai pela rota de páginas.
-  app.use(
-    express.static(path.join(raiz, 'publico'), {
-      index: false,
-      setHeaders(res, caminho) {
-        if (caminho.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
-      },
-    }),
-  );
+  // sessão e saem da memória com o hash no nome (servidor/estaticos.js). O código de área restrita não
+  // mora em publico/ e sai pela rota de páginas.
+  app.use(servirEstaticos());
 
   app.use(carregarSessao({ appDb }));
 
@@ -60,7 +54,7 @@ export function criarApp({ raiz, appDb, config, carga, agendador, leitor }) {
   app.use('/api', rotaAdministracao({ appDb }));
   app.use('/api', naoEncontrado);
 
-  app.use(rotaPaginas({ appDb, raiz }));
+  app.use(rotaPaginas({ appDb }));
   app.use(paginaInexistente);
   app.use(tratarErro);
   return app;

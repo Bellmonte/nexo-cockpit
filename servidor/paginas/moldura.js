@@ -3,6 +3,7 @@
 // política de segurança de conteúdo: todo estilo vem dos arquivos de publico/css.
 import fs from 'node:fs';
 import { AREAS, pode, rotuloDoPerfil } from '../acesso/matriz.js';
+import { estatico, estaticos } from '../estaticos.js';
 import { MENU, TELAS } from './catalogo.js';
 import { escapar, icone, iniciais } from './html.js';
 
@@ -19,21 +20,23 @@ export function carregarTelas() {
   const filtros = lerTela('_filtros.html');
   const conteudos = new Map();
   for (const tela of TELAS) {
-    conteudos.set(tela.rota, lerTela(tela.arquivo).replace('<!-- filtros -->\n', filtros));
+    const html = lerTela(tela.arquivo).replace('<!-- filtros -->\n', filtros);
+    // Todo caminho de estático escrito na tela sai com o nome com hash.
+    conteudos.set(tela.rota, estaticos().reescreverHtml(html));
   }
   return conteudos;
 }
 
 function documento({ titulo, classeCorpo, perfil, estilos, scripts = [], classicos = [], preCarregarFonte = false, corpo }) {
   const preload = preCarregarFonte
-    ? '\n  <link rel="preload" as="font" type="font/woff2" href="/fontes/inter-var-latin.woff2" crossorigin>'
+    ? `\n  <link rel="preload" as="font" type="font/woff2" href="${estatico('/fontes/inter-var-latin.woff2')}" crossorigin>`
     : '';
   const folhas = ['/css/fontes.css', '/css/tokens.css', '/css/base.css', ...estilos]
-    .map((href) => `\n  <link rel="stylesheet" href="${escapar(href)}">`)
+    .map((href) => `\n  <link rel="stylesheet" href="${escapar(estatico(href))}">`)
     .join('');
   // Biblioteca de terceiro em script clássico com defer: roda antes dos módulos, na ordem do documento.
-  const vendor = classicos.map((src) => `\n  <script defer src="${escapar(src)}"></script>`).join('');
-  const js = vendor + scripts.map((src) => `\n  <script type="module" src="${escapar(src)}"></script>`).join('');
+  const vendor = classicos.map((src) => `\n  <script defer src="${escapar(estatico(src))}"></script>`).join('');
+  const js = vendor + scripts.map((src) => `\n  <script type="module" src="${escapar(estatico(src))}"></script>`).join('');
   const atributoPerfil = perfil ? ` data-perfil="${escapar(perfil)}"` : '';
   return `<!doctype html>
 <html lang="pt-BR">
@@ -41,7 +44,7 @@ function documento({ titulo, classeCorpo, perfil, estilos, scripts = [], classic
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapar(titulo)} · Nexo</title>
-  <link rel="icon" href="/img/marca-nexo.svg" type="image/svg+xml">${preload}${folhas}${js}
+  <link rel="icon" href="${estatico('/img/marca-nexo.svg')}" type="image/svg+xml">${preload}${folhas}${js}
 </head>
 <body class="${escapar(classeCorpo)}"${atributoPerfil}>
 ${corpo}
@@ -87,12 +90,12 @@ function cabecalho(usuario, menuAtual, naoLidas) {
   return `<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="cabecalho">
   <button class="botao-icone so-celular" type="button" id="abrir-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-principal">${icone('menu')}</button>
-  <a class="marca" href="/"><img src="/img/marca-nexo.svg" width="28" height="28" alt=""><span>Nexo</span></a>
+  <a class="marca" href="/"><img src="${estatico('/img/marca-nexo.svg')}" width="28" height="28" alt=""><span>Nexo</span></a>
   <span class="etiqueta etiqueta-atencao aviso-auth">${icone('alerta', 'icone-pequeno')}${AVISO_AUTENTICACAO}</span>
   <div class="cabecalho-acoes">
     ${sino(naoLidas, menuAtual)}
     <div class="usuario-celular so-celular">
-      <button class="botao-icone" type="button" id="abrir-usuario" aria-label="${nome}, ${perfil}. Abrir opções do usuário" aria-expanded="false" aria-controls="menu-usuario"><span class="iniciais" aria-hidden="true">${sigla}</span></button>
+      <button class="botao-icone" type="button" id="abrir-usuario" aria-expanded="false" aria-controls="menu-usuario"><span class="iniciais" aria-hidden="true">${sigla}</span><span class="so-leitor">${nome}, ${perfil}. Abrir opções do usuário</span></button>
       <div class="menu-usuario" id="menu-usuario" hidden>
         <p class="menu-usuario-nome">${nome}</p>
         <p class="menu-usuario-perfil">${perfil}</p>
@@ -106,7 +109,7 @@ function cabecalho(usuario, menuAtual, naoLidas) {
     <form class="sair so-largo" method="post" action="/sair">${botaoSair}</form>
   </div>
 </header>
-<div class="faixa-aviso so-celular">${icone('alerta', 'icone-pequeno')}${AVISO_AUTENTICACAO}</div>`;
+<div class="faixa-aviso so-celular" role="region" aria-label="Aviso de autenticação">${icone('alerta', 'icone-pequeno')}${AVISO_AUTENTICACAO}</div>`;
 }
 
 function menu(usuario, menuAtual) {
@@ -168,7 +171,7 @@ ${conteudo}
 function paginaAvulsa({ titulo, conteudo }) {
   const corpo = `<main class="entrada" id="conteudo">
   <div class="entrada-cartao">
-    <p class="entrada-marca"><img src="/img/marca-nexo.svg" width="28" height="28" alt=""><span>Nexo</span></p>
+    <p class="entrada-marca"><img src="${estatico('/img/marca-nexo.svg')}" width="28" height="28" alt=""><span>Nexo</span></p>
 ${conteudo}
   </div>
 </main>
@@ -245,7 +248,7 @@ export function paginaEntrada({ motivo } = {}) {
   ).join('\n');
   const corpo = `<main class="entrada" id="conteudo">
   <div class="entrada-cartao">
-    <p class="entrada-marca"><img src="/img/marca-nexo.svg" width="28" height="28" alt=""><span>Nexo</span></p>
+    <p class="entrada-marca"><img src="${estatico('/img/marca-nexo.svg')}" width="28" height="28" alt=""><span>Nexo</span></p>
     <div class="aviso aviso-atencao">${icone('alerta', 'icone-pequeno')}<p><strong>${AVISO_AUTENTICACAO}.</strong> Qualquer pessoa com acesso a este endereço entra como qualquer usuário.</p></div>${avisoMotivo}
     <h1>Escolha um usuário de demonstração</h1>
     <p class="aviso aviso-erro" id="entrada-alerta" role="alert" hidden></p>

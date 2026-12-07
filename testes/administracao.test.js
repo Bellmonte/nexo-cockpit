@@ -7,6 +7,7 @@ import { after, before, describe, test } from 'node:test';
 import { restaurarDemo } from '../servidor/app-db/demo.js';
 import { RegraDeUsuario, definirAtivo } from '../servidor/app-db/usuarios.js';
 import { entrarComo, limparRaiz, pedir, prepararRaiz, subirPortal } from './apoio.js';
+import { estatico } from '../servidor/estaticos.js';
 
 const API = '/api/administracao';
 const PAGINAS = ['/administracao', '/administracao/log', '/administracao/feedbacks'];
@@ -108,7 +109,7 @@ describe('permissão', () => {
       const r = await pedir(portal.base, caminho, { cookie: s.admin });
       assert.equal(r.status, 200, caminho);
       const html = await r.text();
-      assert.ok(html.includes(`src="${script}"`), `${caminho} carrega ${script}`);
+      assert.ok(html.includes(`src="${estatico(script)}"`), `${caminho} carrega ${script}`);
       assert.match(html, /<h1>Administração<\/h1>/);
       assert.doesNotMatch(html, /style=/);
     }
