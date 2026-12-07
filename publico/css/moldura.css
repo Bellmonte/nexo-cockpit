@@ -48,9 +48,115 @@
   margin-left: auto;
 }
 
-.cabecalho-acoes .botao-icone[aria-current="page"] {
+/* Na página de Notificações o sino fica marcado como atual. */
+.cabecalho-acoes .botao-icone[data-atual="true"] {
   background: var(--cor-acao-fundo);
   color: var(--cor-acao);
+}
+
+/* Sino (docs/design.md, seção 3.1): contador em pílula no canto do ícone e lista suspensa. Abaixo
+   de 768 a lista ocupa a largura do cabeçalho; a partir dele, sai alinhada à direita do sino. */
+.cabecalho {
+  position: relative;
+}
+
+.sino-contador {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-erro);
+  color: #FFFFFF;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-semibold);
+  line-height: 20px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.sino-painel {
+  position: absolute;
+  top: calc(100% + var(--espaco-1));
+  left: var(--espaco-2);
+  right: var(--espaco-2);
+  z-index: var(--camada-dialogo);
+  max-height: min(36rem, calc(100vh - 5rem));
+  overflow-y: auto;
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-bloco);
+  box-shadow: var(--sombra-flutuante);
+}
+
+.sino-titulo {
+  margin-bottom: var(--espaco-2);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-semibold);
+}
+
+.sino-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sino-item {
+  padding: var(--espaco-2) 0 var(--espaco-2) var(--espaco-3);
+  border-bottom: 1px solid var(--cor-grade);
+  border-left: 4px solid transparent;
+}
+
+.sino-item.nao-lida {
+  border-left-color: var(--cor-acao);
+}
+
+.sino-item.nao-lida .sino-texto {
+  font-weight: var(--peso-semibold);
+}
+
+.sino-texto {
+  margin-top: var(--espaco-1);
+  font-size: var(--texto-sm);
+  line-height: 1.45;
+}
+
+.sino-quando {
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-xs);
+}
+
+.sino-vazio,
+.sino-erro {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-2) 0;
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-sm);
+}
+
+.sino-erro {
+  color: var(--cor-erro);
+}
+
+.sino-esqueleto {
+  display: block;
+  height: 3.5rem;
+  margin-bottom: var(--espaco-2);
+  border-radius: var(--raio-campo);
+}
+
+.sino-ver-todas {
+  display: flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  margin-top: var(--espaco-1);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-semibold);
 }
 
 .usuario-celular {
@@ -349,6 +455,16 @@
     font-size: var(--texto-lg);
   }
 
+  .sino {
+    position: relative;
+  }
+
+  .sino-painel {
+    left: auto;
+    right: 0;
+    width: 24rem;
+  }
+
   .aviso-auth {
     display: inline-flex;
   }
@@ -440,6 +556,29 @@
 
 .aviso-flutuante .aviso-sucesso .icone-pequeno {
   color: var(--cor-sucesso);
+}
+
+.aviso-flutuante .aviso {
+  align-items: center;
+}
+
+/* Ação do aviso ("Desfazer"): texto na cor de ação, com alvo de toque inteiro. */
+.aviso-acao {
+  flex: none;
+  min-height: var(--alvo-toque);
+  margin: calc(-1 * var(--espaco-2)) calc(-1 * var(--espaco-1)) calc(-1 * var(--espaco-2)) var(--espaco-2);
+  padding: 0 var(--espaco-3);
+  border: 0;
+  border-radius: var(--raio-campo);
+  background: transparent;
+  color: var(--cor-acao);
+  font: inherit;
+  font-weight: var(--peso-semibold);
+  cursor: pointer;
+}
+
+.aviso-acao:hover {
+  background: var(--cor-acao-fundo);
 }
 
 @media (min-width: 768px) {

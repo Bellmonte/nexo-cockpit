@@ -1,0 +1,177 @@
+/*
+ * Notificações (docs/design.md, seção 5.6): abas em forma de link, botão de marcar todas, lista com
+ * a não lida marcada por barra, peso e a palavra "Nova", e paginação de 50 (seção 5.8). Celular
+ * primeiro: o botão de marcar todas ganha linha própria abaixo das abas, e o de cada item fica
+ * abaixo do texto, alinhado à direita.
+ */
+.notif-barra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  margin: var(--espaco-4) 0;
+}
+
+.notif-barra > .botao {
+  align-self: flex-start;
+}
+
+.abas {
+  display: flex;
+  gap: var(--espaco-4);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.aba {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  padding: 0 var(--espaco-1);
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-sm);
+  text-decoration: none;
+}
+
+.aba:hover {
+  color: var(--cor-acao);
+}
+
+.aba[aria-current="page"] {
+  border-bottom-color: var(--cor-acao);
+  color: var(--cor-tinta-marca);
+  font-weight: var(--peso-semibold);
+}
+
+.notif-bloco {
+  max-width: 56rem;
+  padding: var(--espaco-3) var(--espaco-4);
+}
+
+.notif-titulo {
+  margin-bottom: var(--espaco-2);
+  font-size: var(--texto-base);
+  font-weight: var(--peso-semibold);
+  line-height: var(--altura-linha-titulo);
+}
+
+.notif-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notif-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3) 0 var(--espaco-3) var(--espaco-3);
+  border-bottom: 1px solid var(--cor-grade);
+  border-left: 4px solid transparent;
+}
+
+.notif-item:last-child {
+  border-bottom: 0;
+}
+
+.notif-item.nao-lida {
+  border-left-color: var(--cor-acao);
+}
+
+.notif-item.nao-lida .notif-texto {
+  font-weight: var(--peso-semibold);
+}
+
+.notif-corpo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-1);
+  min-width: 0;
+}
+
+.notif-texto {
+  max-width: var(--largura-leitura);
+  line-height: 1.45;
+}
+
+.notif-quando {
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-xs);
+}
+
+.notif-marcar {
+  align-self: flex-end;
+  flex: none;
+}
+
+.notif-esqueleto .esqueleto {
+  display: block;
+  width: 100%;
+  height: 4.5rem;
+  border-radius: var(--raio-campo);
+}
+
+.notif-vazio {
+  padding: var(--espaco-3) 0;
+  max-width: var(--largura-leitura);
+}
+
+.notif-vazio p {
+  color: var(--cor-tinta-secundaria);
+}
+
+.notif-vazio-titulo {
+  margin-bottom: var(--espaco-1);
+  color: var(--cor-tinta);
+  font-weight: var(--peso-semibold);
+}
+
+/* Paginação (seção 5.8) */
+.paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-grade);
+}
+
+.paginacao-faixa {
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-sm);
+}
+
+.paginacao-botoes {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+@media (min-width: 768px) {
+  .notif-barra {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    max-width: 56rem;
+  }
+
+  .abas {
+    flex: 1;
+  }
+
+  .notif-barra > .botao {
+    align-self: auto;
+  }
+
+  .notif-item {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-4);
+  }
+
+  .notif-marcar {
+    align-self: center;
+  }
+}

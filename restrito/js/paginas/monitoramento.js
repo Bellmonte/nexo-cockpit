@@ -3,7 +3,7 @@
 // montado para quem o servidor diz que pode, e o servidor confere de novo no POST.
 import { avisar } from '/js/comum/aviso.js';
 import { el, icone } from '/js/comum/dom.js';
-import { formatarData } from '/js/comum/formato.js';
+import { formatarData, formatarDataHora, formatarHora } from '/js/comum/formato.js';
 import { mostrarSeloDaBase } from '/js/comum/selo-base.js';
 
 const ESPERA_MS = 2000;
@@ -30,20 +30,8 @@ const RESULTADOS = {
   em_andamento: { tipo: 'neutra', icone: 'carregando', texto: 'Em andamento', girando: true },
 };
 
-const doisDigitos = (n) => String(n).padStart(2, '0');
-
-// "18/11/2026 às 06:12", no fuso deste computador.
-function dataHora(iso) {
-  if (!iso) return '-';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '-';
-  return `${doisDigitos(d.getDate())}/${doisDigitos(d.getMonth() + 1)}/${d.getFullYear()} às ${doisDigitos(d.getHours())}:${doisDigitos(d.getMinutes())}`;
-}
-
-function hora(iso) {
-  const d = new Date(iso);
-  return `${doisDigitos(d.getHours())}:${doisDigitos(d.getMinutes())}`;
-}
+const dataHora = formatarDataHora;
+const hora = formatarHora;
 
 function duracao(ms) {
   if (ms === null || ms === undefined) return '-';

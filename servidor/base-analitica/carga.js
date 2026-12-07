@@ -141,7 +141,9 @@ async function removerSePossivel(absoluto) {
 
 // origemReserva: no modo feed, o snapshot. Ele só entra quando o feed falha e não existe nenhuma
 // base válida, para o portal nunca subir sem dado (RF-16 e H-03).
-export function criarServicoDeCarga({ raiz, appDb, origem, origemReserva = null, pastaAnalitica, log = console }) {
+// aoConcluir: recebe o desfecho de cada execução (as notificações moram ali). Erro nele é registrado
+// e não muda o desfecho da carga.
+export function criarServicoDeCarga({ raiz, appDb, origem, origemReserva = null, pastaAnalitica, log = console, aoConcluir = null }) {
   const pastaAbs = absolutoDaRaiz(raiz, pastaAnalitica);
   let emAndamento = null;
 
@@ -228,14 +230,26 @@ export function criarServicoDeCarga({ raiz, appDb, origem, origemReserva = null,
     }
   }
 
+  function avisarConclusao(desfecho) {
+    if (!aoConcluir) return;
+    try {
+      aoConcluir(desfecho);
+    } catch (erro) {
+      log.error?.(`[carga] as notificações da carga não foram gravadas: ${erro.message}`);
+    }
+  }
+
   async function carregar(opcoes = {}) {
-    const desfecho = await carregarDe(origem, opcoes);
-    if (desfecho.resultado !== 'falha' || !origemReserva || existeBaseValida()) return desfecho;
-    log.warn?.('[carga] o feed falhou e não há base válida; carregando o snapshot como reserva');
-    const reserva = await carregarDe(origemReserva, { gatilho: opcoes.gatilho });
-    // O desfecho devolvido é o da tentativa principal, que é o que o agendador e o botão precisam
-    // saber; a carga de reserva fica registrada na própria linha dela.
-    return { ...desfecho, reserva };
+    let desfecho = await carregarDe(origem, opcoes);
+    if (desfecho.resultado === 'falha' && origemReserva && !existeBaseValida()) {
+      log.warn?.('[carga] o feed falhou e não há base válida; carregando o snapshot como reserva');
+      const reserva = await carregarDe(origemReserva, { gatilho: opcoes.gatilho });
+      // O desfecho devolvido é o da tentativa principal, que é o que o agendador e o botão precisam
+      // saber; a carga de reserva fica registrada na própria linha dela.
+      desfecho = { ...desfecho, reserva };
+    }
+    avisarConclusao(desfecho);
+    return desfecho;
   }
 
   return {

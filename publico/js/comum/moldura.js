@@ -1,6 +1,8 @@
 // Comportamento da moldura comum: gaveta do menu abaixo de 768 px e menu do usuário no celular.
 // A gaveta prende o foco, fecha com Esc, com o botão "Fechar menu" e com clique na camada, e
-// devolve o foco ao botão Menu. O menu do usuário fecha com Esc e devolve o foco às iniciais.
+// devolve o foco ao botão Menu. O menu do usuário fecha com Esc e devolve o foco às iniciais. O sino
+// de notificações mora em sino.js.
+import { iniciarSino } from './sino.js';
 
 const largo = window.matchMedia('(min-width: 768px)');
 
@@ -117,3 +119,4 @@ function iniciarMenuDoUsuario() {
 
 iniciarGaveta();
 iniciarMenuDoUsuario();
+iniciarSino();

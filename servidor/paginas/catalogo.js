@@ -31,7 +31,8 @@ export const TELAS = Object.freeze([
     area: 'notificacoes',
     // Notificações não tem item no menu: o sino do cabeçalho é que fica marcado como atual.
     menu: 'notificacoes',
-    scripts: [],
+    scripts: ['/js/paginas/notificacoes.js'],
+    estilos: ['/css/notificacoes.css'],
   },
   {
     rota: '/monitoramento',

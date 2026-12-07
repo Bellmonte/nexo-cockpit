@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import { carregarSessao, protegerApi } from './middleware/acesso.js';
 import { naoEncontrado, tratarErro } from './middleware/erros.js';
 import { rotaMonitoramento } from './rotas/monitoramento.js';
+import { rotaNotificacoes } from './rotas/notificacoes.js';
 import { paginaInexistente, rotaPaginas } from './rotas/paginas.js';
 import { rotaPaineis } from './rotas/paineis.js';
 import { rotaSaude } from './rotas/saude.js';
@@ -54,6 +55,7 @@ export function criarApp({ raiz, appDb, config, carga, agendador, leitor }) {
   app.use('/api', rotaSessao({ appDb }));
   app.use('/api', rotaPaineis({ leitor, carga }));
   app.use('/api', rotaMonitoramento({ appDb, config, carga, agendador }));
+  app.use('/api', rotaNotificacoes({ appDb }));
   app.use('/api', naoEncontrado);
 
   app.use(rotaPaginas({ appDb, raiz }));

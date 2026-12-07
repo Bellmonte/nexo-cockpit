@@ -22,9 +22,11 @@ peso de mercado e o ranking de vendedores. Os dois têm filtro de período e reg
 endereço da página, mostram a data de corte e a origem da base, e cada gráfico tem a tabela com os
 valores exatos a um toque. A base também pode vir do feed diário do gerador, com verificação
 periódica, modo offline e a tela de Monitoramento, com o status da base, o histórico das últimas
-execuções e o botão de atualizar agora para o administrador. Agente, notificações, administração e a
-página de Power BI já têm a tela de pé, com um aviso de construção no lugar do conteúdo, e o conteúdo
-de cada uma entra nas próximas versões. As seções correspondentes deste README estão marcadas como em
+execuções e o botão de atualizar agora para o administrador. As notificações avisam cada usuário
+quando a base é atualizada, quando uma carga falha e quando a base atrasa, uma vez por data de corte,
+pelo sino do cabeçalho e pela página de Notificações, onde dá para marcar uma ou todas como lidas e
+desfazer. Agente, administração e a página de Power BI já têm a tela de pé, com um aviso de construção
+no lugar do conteúdo, e o conteúdo de cada uma entra nas próximas versões. As seções correspondentes deste README estão marcadas como em
 construção.
 
 ## Pré-requisitos
@@ -106,7 +108,7 @@ projeto ao estado de recém-clonado.
 | `npm start` | sobe o portal e carrega a base em segundo plano |
 | `npm test` | roda todos os testes automatizados |
 | `npm run carregar` | roda uma carga e mostra o desfecho; com `-- --forcar`, recarrega mesmo sem alteração |
-| `npm run restaurar-demo` | volta os usuários de demonstração ao estado inicial, encerra as sessões abertas e apaga o log de acesso |
+| `npm run restaurar-demo` | volta os usuários de demonstração ao estado inicial, encerra as sessões abertas e apaga o log de acesso e as notificações |
 | `npm run atualizar-snapshot -- --gerador <pasta>` | regera o snapshot com o gerador-de-dados (ver abaixo) |
 | `npm run copiar-recursos` | copia de novo as fontes, o sprite de ícones e o Chart.js das dependências para `publico/` (ver abaixo) |
 
@@ -191,6 +193,11 @@ são copiados para `dados/snapshot/comercial/`.
 - **monitoramento**: estado e histórico das últimas 7 execuções para analista e administrador, 403
   com evento no log para o gestor e para o analista que tenta atualizar, e a carga manual do
   administrador em segundo plano;
+- **notificações**: a regra que decide o que cada carga avisa, a geração pela carga para todo usuário
+  ativo que a matriz deixa ver, sem repetição graças à chave única no banco, a falha sem rede que não
+  é anunciada como base nova, o erro ao gravar que não derruba a carga, o isolamento entre usuários
+  (404 para a notificação de outra pessoa), a ETag com 304, marcar e desfazer uma ou todas, a
+  paginação de 50, o sino com o contador e o teto "99+" e a restauração que apaga tudo;
 - **painéis**: sem filtro, os totais da Visão geral batem com as somas do manifesto, com diferença
   máxima de R$ 0,01, e cada visual dos dois painéis soma o mesmo total; filtro de período relativo,
   ano, região e personalizado aplicado a todos os visuais, com recusa do filtro inválido; data de

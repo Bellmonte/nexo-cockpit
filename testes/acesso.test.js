@@ -111,7 +111,8 @@ test('na API, cada perfil passa pela matriz, inclusive em rota que ainda não ex
     // Os painéis já existem (bloco 5); a matriz é conferida numa rota do mesmo prefixo que não existe.
     { caminho: '/api/paineis/inexistente', metodo: 'GET', area: 'paineis' },
     { caminho: '/api/agente/perguntar', metodo: 'POST', area: 'agente' },
-    { caminho: '/api/notificacoes', metodo: 'GET', area: 'notificacoes' },
+    // As notificações já existem (bloco 7); a matriz é conferida numa rota do mesmo prefixo que não existe.
+    { caminho: '/api/notificacoes/inexistente', metodo: 'GET', area: 'notificacoes' },
   ];
   for (const [perfil, id] of Object.entries(USUARIO_DO_PERFIL)) {
     const cookie = await entrarComo(base, id);

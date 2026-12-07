@@ -24,6 +24,23 @@ export function formatarData(iso) {
   return m ? `${m[3]}/${m[2]}/${m[1]}` : VAZIO;
 }
 
+const doisDigitos = (n) => String(n).padStart(2, '0');
+
+// Instante ISO -> "18/11/2026 às 06:12", no fuso deste computador.
+export function formatarDataHora(iso) {
+  if (!iso) return VAZIO;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return VAZIO;
+  return `${doisDigitos(d.getDate())}/${doisDigitos(d.getMonth() + 1)}/${d.getFullYear()} às ${formatarHora(iso)}`;
+}
+
+// Instante ISO -> "06:12", no fuso deste computador.
+export function formatarHora(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return VAZIO;
+  return `${doisDigitos(d.getHours())}:${doisDigitos(d.getMinutes())}`;
+}
+
 // "2026-10" -> "out/2026" (filtro) ou "out/26" (eixo).
 export function formatarMes(anoMes, { curto = false } = {}) {
   const m = /^(\d{4})-(\d{2})$/.exec(String(anoMes ?? ''));

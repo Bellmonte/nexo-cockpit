@@ -4,6 +4,7 @@
 import path from 'node:path';
 import { Router } from 'express';
 import { registrarEvento } from '../app-db/log-acesso.js';
+import { contarNaoLidas } from '../app-db/notificacoes.js';
 import { pode } from '../acesso/matriz.js';
 import { areaDaPagina, normalizarCaminho } from '../acesso/rotas.js';
 import { registrarNegacao } from '../middleware/acesso.js';
@@ -24,6 +25,17 @@ function enviarHtml(res, status, html) {
   // A página leva o nome de quem está na sessão, então não fica em cache.
   res.set('Cache-Control', 'no-store');
   res.status(status).type('html').send(html);
+}
+
+// O contador do sino chega escrito na página. Se a contagem falhar, a página abre do mesmo jeito e
+// o script do sino consulta a API.
+function contarNaoLidasSemQuebrar(appDb, usuarioId) {
+  try {
+    return contarNaoLidas(appDb, usuarioId);
+  } catch (erro) {
+    console.error('[notificacoes] não foi possível contar as não lidas:', erro.message);
+    return null;
+  }
 }
 
 function irParaEntrada(req, res) {
@@ -129,6 +141,7 @@ export function rotaPaginas({ appDb, raiz }) {
         classicos: tela.classicos ?? [],
         estilos: tela.estilos ?? [],
         preCarregarFonte: tela.preCarregarFonte === true,
+        naoLidas: contarNaoLidasSemQuebrar(appDb, usuario.id),
       }),
     );
   });

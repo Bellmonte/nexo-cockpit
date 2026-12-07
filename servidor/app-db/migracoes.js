@@ -82,4 +82,33 @@ export const MIGRACOES = [
       CREATE INDEX cargas_por_modo ON cargas (modo, id);
     `,
   },
+  {
+    versao: 4,
+    nome: 'notificacoes',
+    sql: `
+      -- Um evento por chave estável (tipo e data de corte, RF-20). A restrição única é o que impede a
+      -- repetição: o evento e as notificações de cada usuário são gravados na mesma transação, e um
+      -- segundo evento com a mesma chave não entra.
+      CREATE TABLE eventos_notificacao (
+        id          INTEGER PRIMARY KEY,
+        chave       TEXT    NOT NULL UNIQUE,
+        tipo        TEXT    NOT NULL CHECK (tipo IN ('dado_novo', 'falha', 'atraso')),
+        data_corte  TEXT,
+        carga_id    INTEGER REFERENCES cargas (id),
+        momento     TEXT    NOT NULL,
+        tipo_falha  TEXT    CHECK (tipo_falha IS NULL OR tipo_falha IN ('rede', 'origem', 'divergencia', 'interna')),
+        base_em_uso TEXT
+      );
+
+      -- Uma notificação por evento e por usuário ativo com acesso. lida_em nulo é não lida.
+      CREATE TABLE notificacoes (
+        id         INTEGER PRIMARY KEY,
+        evento_id  INTEGER NOT NULL REFERENCES eventos_notificacao (id),
+        usuario_id INTEGER NOT NULL REFERENCES usuarios (id),
+        lida_em    TEXT,
+        UNIQUE (evento_id, usuario_id)
+      );
+      CREATE INDEX notificacoes_por_usuario ON notificacoes (usuario_id, id);
+    `,
+  },
 ];

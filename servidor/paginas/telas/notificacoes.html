@@ -1,7 +1,35 @@
     <div class="titulo-pagina">
       <h1>Notificações</h1>
     </div>
-    <section class="bloco estado-vazio" aria-labelledby="estado-vazio-titulo">
-      <h2 id="estado-vazio-titulo">Notificações em construção</h2>
-      <p>Os avisos de base atualizada, de carga com falha e de base atrasada vão aparecer aqui numa próxima versão do portal.</p>
+    <div class="notif-barra">
+      <nav class="abas" aria-label="Filtro das notificações">
+        <a class="aba" href="/notificacoes" data-filtro="nao_lidas" aria-current="page">Não lidas<span id="aba-contagem"></span></a>
+        <a class="aba" href="/notificacoes?filtro=todas" data-filtro="todas">Todas</a>
+      </nav>
+      <button class="botao botao-secundario" type="button" id="marcar-todas" aria-disabled="true">Marcar todas como lidas</button>
+    </div>
+    <p class="so-leitor" id="notif-anuncio" role="status" aria-live="polite"></p>
+    <div class="faixa-erro" id="notif-erro" hidden>
+      <div class="aviso aviso-erro"><svg class="icone-pequeno" aria-hidden="true" focusable="false"><use href="/img/icones.svg#erro"></use></svg><p>Não foi possível carregar as notificações.</p><button class="botao botao-secundario" type="button" id="notif-tentar">Tentar de novo</button></div>
+    </div>
+    <section class="bloco notif-bloco" id="notif-bloco" aria-labelledby="notif-titulo" aria-busy="true">
+      <h2 class="notif-titulo" id="notif-titulo" tabindex="-1">Carregando as notificações</h2>
+      <ul class="notif-lista" id="notif-lista">
+        <li class="notif-item notif-esqueleto" aria-hidden="true"><span class="esqueleto"></span></li>
+        <li class="notif-item notif-esqueleto" aria-hidden="true"><span class="esqueleto"></span></li>
+        <li class="notif-item notif-esqueleto" aria-hidden="true"><span class="esqueleto"></span></li>
+        <li class="notif-item notif-esqueleto" aria-hidden="true"><span class="esqueleto"></span></li>
+        <li class="notif-item notif-esqueleto" aria-hidden="true"><span class="esqueleto"></span></li>
+      </ul>
+      <div class="notif-vazio" id="notif-vazio" hidden>
+        <p class="notif-vazio-titulo" id="notif-vazio-titulo"></p>
+        <p>Você recebe aviso aqui quando a base é atualizada, quando uma carga falha e quando a base atrasa.</p>
+      </div>
+      <nav class="paginacao" id="notif-paginacao" aria-label="Páginas das notificações" hidden>
+        <p class="paginacao-faixa" id="paginacao-faixa"></p>
+        <div class="paginacao-botoes">
+          <button class="botao botao-secundario" type="button" id="pagina-anterior">Anterior</button>
+          <button class="botao botao-secundario" type="button" id="pagina-proxima">Próxima</button>
+        </div>
+      </nav>
     </section>

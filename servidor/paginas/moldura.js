@@ -50,11 +50,39 @@ ${corpo}
 `;
 }
 
-function cabecalho(usuario, menuAtual) {
+// Nome acessível e contador do sino (docs/design.md, seção 3.1). O mesmo texto é refeito no
+// navegador por publico/js/comum/notificacao-texto.js quando o número muda.
+export function rotuloDoSino(naoLidas) {
+  if (!naoLidas || naoLidas <= 0) return 'Notificações, nenhuma não lida';
+  return `Notificações, ${naoLidas} ${naoLidas === 1 ? 'não lida' : 'não lidas'}`;
+}
+
+export function contadorDoSino(naoLidas) {
+  return naoLidas > 99 ? '99+' : String(naoLidas);
+}
+
+// Sino com lista suspensa das notificações recentes. naoLidas null quer dizer que o servidor não
+// contou (páginas de aviso), e o script do sino consulta assim que a página abre.
+function sino(naoLidas, menuAtual) {
+  const contou = Number.isInteger(naoLidas);
+  const n = contou ? naoLidas : 0;
+  const atual = menuAtual === 'notificacoes' ? ' data-atual="true"' : '';
+  const dado = contou ? ` data-nao-lidas="${n}"` : '';
+  const contador = `<span class="sino-contador" id="sino-contador" aria-hidden="true"${n > 0 ? '' : ' hidden'}>${n > 0 ? contadorDoSino(n) : ''}</span>`;
+  return `<div class="sino" id="sino"${dado}>
+      <button class="botao-icone" type="button" id="abrir-sino" aria-label="${rotuloDoSino(n)}" aria-expanded="false" aria-controls="sino-painel"${atual}>${icone('sino')}${contador}</button>
+      <div class="sino-painel" id="sino-painel" hidden>
+        <p class="sino-titulo">Notificações recentes</p>
+        <div class="sino-conteudo" id="sino-conteudo"></div>
+        <a class="sino-ver-todas" href="/notificacoes">Ver todas as notificações</a>
+      </div>
+    </div>`;
+}
+
+function cabecalho(usuario, menuAtual, naoLidas) {
   const nome = escapar(usuario.nome);
   const perfil = escapar(rotuloDoPerfil(usuario.perfil));
   const sigla = escapar(iniciais(usuario.nome));
-  const sinoAtual = menuAtual === 'notificacoes' ? ' aria-current="page"' : '';
   const botaoSair = `<button class="botao botao-secundario" type="submit">${icone('sair')}Sair</button>`;
   return `<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="cabecalho">
@@ -62,7 +90,7 @@ function cabecalho(usuario, menuAtual) {
   <a class="marca" href="/"><img src="/img/marca-nexo.svg" width="28" height="28" alt=""><span>Nexo</span></a>
   <span class="etiqueta etiqueta-atencao aviso-auth">${icone('alerta', 'icone-pequeno')}${AVISO_AUTENTICACAO}</span>
   <div class="cabecalho-acoes">
-    <a class="botao-icone" href="/notificacoes" aria-label="Notificações, nenhuma não lida"${sinoAtual}>${icone('sino')}</a>
+    ${sino(naoLidas, menuAtual)}
     <div class="usuario-celular so-celular">
       <button class="botao-icone" type="button" id="abrir-usuario" aria-label="${nome}, ${perfil}. Abrir opções do usuário" aria-expanded="false" aria-controls="menu-usuario"><span class="iniciais" aria-hidden="true">${sigla}</span></button>
       <div class="menu-usuario" id="menu-usuario" hidden>
@@ -112,8 +140,9 @@ export function paginaComMoldura({
   classicos = [],
   estilos = [],
   preCarregarFonte = false,
+  naoLidas = null,
 }) {
-  const corpo = `${cabecalho(usuario, menuAtual)}
+  const corpo = `${cabecalho(usuario, menuAtual, naoLidas)}
 <div class="corpo">
   ${menu(usuario, menuAtual)}
   <main class="conteudo" id="conteudo" tabindex="-1">
