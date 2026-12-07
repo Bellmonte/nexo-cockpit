@@ -1,0 +1,509 @@
+<!doctype html>
+<!--
+  Mockup estático da Visão geral comercial do Nexo. Sem script, sem origem externa.
+  Valores ilustrativos: os totais são os do snapshot sem filtro, a distribuição por mês, linha,
+  porte e região é inventada para o desenho. Os gráficos estão em SVG fixo só para mostrar
+  proporção e hierarquia; no portal eles são Chart.js, que redesenha o texto em 12 px em
+  qualquer largura. O estilo embutido abaixo existe só no mockup: o portal não pode ter
+  bloco <style> nem atributo style, por causa da política de segurança de conteúdo.
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visão geral comercial · Nexo (mockup)</title>
+  <link rel="stylesheet" href="../publico/css/tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scrollbar-gutter: stable; }
+    body {
+      margin: 0;
+      font-family: var(--fonte-texto);
+      font-size: var(--texto-base);
+      line-height: var(--altura-linha-texto);
+      color: var(--cor-tinta);
+      background: var(--cor-fundo);
+    }
+    :focus-visible { outline: var(--foco-espessura) solid var(--foco-cor); outline-offset: var(--foco-afastamento); }
+    .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .pular { position: absolute; left: -9999px; top: 8px; z-index: 500; background: var(--cor-superficie); padding: var(--espaco-2) var(--espaco-4); border-radius: var(--raio-campo); color: var(--cor-acao); font-weight: var(--peso-semibold); }
+    .pular:focus { left: var(--espaco-4); }
+    svg.icone { width: 20px; height: 20px; flex: none; }
+    svg.icone-pequeno { width: 14px; height: 14px; flex: none; }
+
+    /* Cabeçalho */
+    .cabecalho { display: flex; align-items: center; gap: var(--espaco-2); height: var(--altura-cabecalho); padding: 0 var(--espaco-3); background: var(--cor-cabecalho); border-bottom: 1px solid var(--cor-borda); }
+    .marca { display: inline-flex; align-items: center; gap: var(--espaco-2); min-height: var(--alvo-toque); color: var(--cor-tinta-marca); font-size: var(--texto-md); font-weight: var(--peso-marca); text-decoration: none; }
+    .aviso-auth { display: none; }
+    .cabecalho-acoes { margin-left: auto; display: flex; align-items: center; gap: var(--espaco-2); }
+    .botao-icone { position: relative; display: inline-grid; place-items: center; width: var(--alvo-toque); height: var(--alvo-toque); border: 0; border-radius: var(--raio-campo); background: transparent; color: var(--cor-tinta-secundaria); cursor: pointer; }
+    .botao-icone:hover { background: var(--cor-fundo); }
+    .botao-icone svg { width: 24px; height: 24px; }
+    .contador { position: absolute; top: 2px; right: 0; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--raio-pilula); background: var(--cor-erro); color: var(--cor-acao-texto); font-size: var(--texto-xs); font-weight: var(--peso-semibold); line-height: 20px; text-align: center; }
+    .iniciais { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--cor-tinta-marca); color: var(--cor-acao-texto); font-size: var(--texto-xs); font-weight: var(--peso-semibold); }
+    .usuario, .sair { display: none; }
+    .usuario-texto { display: none; flex-direction: column; line-height: 1.2; }
+    .usuario-texto strong { font-size: var(--texto-sm); font-weight: var(--peso-semibold); }
+    .usuario-texto span { font-size: var(--texto-xs); color: var(--cor-tinta-suave); }
+    .faixa-aviso { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--altura-faixa-aviso); padding: var(--espaco-1) var(--espaco-4); background: var(--cor-atencao-fundo); color: var(--cor-atencao-texto); border-bottom: 1px solid var(--cor-borda); font-size: var(--texto-xs); font-weight: var(--peso-semibold); text-align: center; }
+    .faixa-aviso svg, .aviso-auth svg { color: var(--cor-atencao); }
+
+    /* Botões, campos e etiquetas */
+    .botao { display: inline-flex; align-items: center; justify-content: center; gap: var(--espaco-2); min-height: var(--alvo-toque); padding: 0 var(--espaco-4); border-radius: var(--raio-campo); font: inherit; font-size: var(--texto-sm); font-weight: var(--peso-semibold); cursor: pointer; white-space: nowrap; }
+    .botao-secundario { background: var(--cor-superficie); color: var(--cor-acao); border: 1px solid var(--cor-borda-campo); }
+    .botao-secundario:hover { background: var(--cor-fundo); }
+    .botao[aria-disabled="true"] { background: var(--cor-desabilitado-fundo); color: var(--cor-desabilitado-texto); border-color: transparent; cursor: not-allowed; }
+    .botao-fantasma { margin-left: auto; min-height: var(--alvo-toque); padding: 0 var(--espaco-2); border: 0; border-radius: var(--raio-campo); background: transparent; color: var(--cor-acao); font: inherit; font-size: var(--texto-sm); font-weight: var(--peso-semibold); white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .botao-fantasma:hover { background: var(--cor-fundo); }
+    .campo label { display: block; margin-bottom: var(--espaco-1); font-size: var(--texto-sm); font-weight: var(--peso-semibold); line-height: 1.2; }
+    .campo select { width: 100%; height: var(--alvo-toque); padding: 0 var(--espaco-3); border: 1px solid var(--cor-borda-campo); border-radius: var(--raio-campo); background: var(--cor-superficie); color: var(--cor-tinta); font: inherit; font-size: var(--texto-base); }
+    .etiqueta { display: inline-flex; align-items: center; gap: var(--espaco-1); min-height: 24px; padding: 0 var(--espaco-2); border-radius: var(--raio-pilula); font-size: var(--texto-xs); font-weight: var(--peso-semibold); line-height: 1.2; }
+    .etiqueta-info { background: var(--cor-info-fundo); color: var(--cor-info); }
+    .etiqueta-atencao { background: var(--cor-atencao-fundo); color: var(--cor-atencao-texto); }
+
+    /* Menu */
+    .menu { display: none; }
+    .menu ul { list-style: none; margin: 0; padding: 0; }
+    .menu-secao { margin: var(--espaco-4) var(--espaco-5) var(--espaco-1); font-size: var(--texto-xs); font-weight: var(--peso-semibold); color: var(--cor-tinta-suave); }
+    .menu-item { position: relative; display: flex; align-items: center; gap: var(--espaco-3); min-height: var(--alvo-toque); padding: 0 var(--espaco-4) 0 var(--espaco-5); color: var(--cor-tinta-secundaria); font-size: var(--texto-sm); font-weight: var(--peso-semibold); text-decoration: none; }
+    .menu-item:hover { background: var(--cor-fundo); color: var(--cor-tinta-marca); }
+    .menu-item[aria-current="page"] { background: var(--cor-acao-fundo); color: var(--cor-acao); }
+    .menu-item[aria-current="page"]::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--cor-acao); }
+
+    /* Conteúdo */
+    .conteudo { min-width: 0; padding: var(--espaco-4); }
+    h1 { margin: 0; color: var(--cor-tinta-marca); font-size: var(--texto-lg); font-weight: var(--peso-semibold); line-height: var(--altura-linha-titulo); }
+    .pergunta { margin: 2px 0 0; color: var(--cor-tinta-secundaria); font-size: var(--texto-sm); }
+    .filtros { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--espaco-3); margin: var(--espaco-4) 0 0; }
+    .filtros .limpar { align-self: end; }
+    .selo-linha { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2) var(--espaco-3); margin: var(--espaco-3) 0 var(--espaco-4); color: var(--cor-tinta-suave); font-size: var(--texto-xs); }
+    .resumo-filtro { margin: 0; }
+
+    .indicadores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espaco-4); margin: 0 0 var(--espaco-4); padding: 0; list-style: none; }
+    .indicador { position: relative; display: flex; flex-direction: column; justify-content: center; height: var(--altura-indicador); padding: var(--espaco-3) var(--espaco-2) var(--espaco-3) var(--espaco-4); overflow: hidden; background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: var(--raio-indicador); box-shadow: var(--sombra-bloco); }
+    .indicador::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--cor-acao); }
+    .indicador-principal { grid-column: span 2; }
+    .rotulo { color: var(--cor-tinta-secundaria); font-size: var(--texto-sm); font-weight: var(--peso-semibold); line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .valor { font-size: var(--texto-lg); font-weight: var(--peso-semibold); line-height: var(--altura-linha-numero); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .indicador-principal .valor { font-size: var(--texto-xl); }
+    .referencia { margin-top: 2px; color: var(--cor-tinta-suave); font-size: var(--texto-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .visuais { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--espaco-4); }
+    .bloco { display: flex; flex-direction: column; min-width: 0; padding: var(--espaco-3) var(--espaco-4); background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: var(--raio-bloco); box-shadow: var(--sombra-bloco); }
+    .bloco-cabeca { display: flex; align-items: flex-start; gap: var(--espaco-2); }
+    .bloco h2 { margin: 0; font-size: var(--texto-base); font-weight: var(--peso-semibold); line-height: var(--altura-linha-titulo); }
+    .subtitulo { margin: 2px 0 0; color: var(--cor-tinta-suave); font-size: var(--texto-xs); }
+    .legenda { display: flex; flex-wrap: wrap; gap: var(--espaco-4); margin: var(--espaco-2) 0 0; padding: 0; list-style: none; color: var(--cor-tinta-secundaria); font-size: var(--texto-xs); }
+    .legenda li { display: inline-flex; align-items: center; gap: 6px; }
+    .grafico { height: var(--altura-grafico-celular); margin-top: var(--espaco-2); }
+    .b-mensal .grafico { height: var(--altura-grafico-mensal-celular); }
+    .grafico svg { display: block; width: 100%; height: 100%; }
+    .grafico text { font-family: var(--fonte-texto); }
+
+    .rodape { display: flex; align-items: center; justify-content: center; min-height: var(--altura-rodape); padding: var(--espaco-2) var(--espaco-4); border-top: 1px solid var(--cor-borda); color: var(--cor-tinta-suave); font-size: var(--texto-xs); font-weight: var(--peso-semibold); text-align: center; }
+
+    @media (min-width: 768px) {
+      .so-celular { display: none; }
+      .cabecalho { position: sticky; top: 0; z-index: var(--camada-cabecalho); height: var(--altura-cabecalho-largo); padding: 0 var(--espaco-5); gap: var(--espaco-3); }
+      .marca { font-size: var(--texto-lg); }
+      .aviso-auth { display: inline-flex; }
+      .usuario { display: inline-flex; align-items: center; gap: var(--espaco-2); }
+      .sair { display: inline-flex; }
+      .corpo { display: grid; grid-template-columns: var(--largura-menu) minmax(0, 1fr); }
+      .menu { display: block; padding: var(--espaco-2) 0; background: var(--cor-superficie); border-right: 1px solid var(--cor-borda); }
+      .conteudo { padding: var(--espaco-5); }
+      h1 { font-size: var(--texto-xl); }
+      .filtros { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+      .valor { font-size: var(--texto-xl); }
+      .visuais { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .b-mensal { grid-column: 1 / -1; }
+      .grafico, .b-mensal .grafico { height: 280px; }
+    }
+
+    @media (min-width: 1280px) {
+      .usuario-texto { display: flex; }
+      .titulo-linha { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--espaco-5); min-height: 64px; }
+      .filtros { margin: 0; grid-template-columns: 13rem 13rem auto; }
+      .selo-linha { margin-top: var(--espaco-2); }
+      .selo-linha .resumo-filtro { margin-left: auto; }
+      .indicadores { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .indicador-principal .valor { font-size: var(--texto-2xl); }
+      .visuais { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .b-mensal { grid-column: span 8; }
+      .b-ponte { grid-column: span 4; }
+      .b-linha, .b-porte, .b-regiao { grid-column: span 4; }
+      .bloco { height: 320px; }
+      .grafico, .b-mensal .grafico { flex: 1; height: auto; min-height: 0; }
+    }
+
+    /* TV: a página inteira cabe na janela, se a altura deixar */
+    @media (min-width: 1920px) and (min-height: 872px) {
+      .conteudo { display: flex; flex-direction: column; height: calc(100dvh - var(--altura-cabecalho-largo) - var(--altura-rodape)); padding: var(--espaco-5) var(--espaco-6) var(--espaco-4); }
+      .indicadores { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+      .visuais { flex: 1; min-height: 0; grid-template-rows: minmax(var(--altura-grafico-minima), 1fr) minmax(var(--altura-grafico-minima), 1fr); }
+      .bloco { height: auto; min-height: 0; }
+      .bloco h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    }
+    @media (min-width: 1920px) {
+      .indicadores { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="cabecalho">
+    <button class="botao-icone so-celular" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-principal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="marca" href="#conteudo">
+      <img src="../publico/img/marca-nexo.svg" width="28" height="28" alt="">
+      <span>Nexo</span>
+    </a>
+    <span class="etiqueta etiqueta-atencao aviso-auth">
+      <svg class="icone-pequeno" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18v.01"/></svg>
+      Autenticação simulada, não usar em produção
+    </span>
+    <div class="cabecalho-acoes">
+      <a class="botao-icone" href="#" aria-label="Notificações, 3 não lidas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 3 7 3 7H3s3-1 3-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+        <span class="contador" aria-hidden="true">3</span>
+      </a>
+      <button class="botao-icone so-celular" type="button" aria-label="Carla Fictícia, analista. Abrir opções do usuário">
+        <span class="iniciais" aria-hidden="true">CF</span>
+      </button>
+      <span class="usuario">
+        <span class="iniciais" aria-hidden="true">CF</span>
+        <span class="usuario-texto"><strong>Carla Fictícia</strong><span>Analista</span></span>
+      </span>
+      <button class="botao botao-secundario sair" type="button">Sair</button>
+    </div>
+  </header>
+  <div class="faixa-aviso so-celular">
+    <svg class="icone-pequeno" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18v.01"/></svg>
+    Autenticação simulada, não usar em produção
+  </div>
+
+  <div class="corpo">
+    <nav class="menu" id="menu-principal" aria-label="Menu principal">
+      <p class="menu-secao">Painéis</p>
+      <ul>
+        <li><a class="menu-item" href="#" aria-current="page"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Visão geral</a></li>
+        <li><a class="menu-item" href="#"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>Vendedores e regiões</a></li>
+      </ul>
+      <p class="menu-secao">Assistente</p>
+      <ul>
+        <li><a class="menu-item" href="#"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z"/></svg>Agente</a></li>
+      </ul>
+      <p class="menu-secao">Operação</p>
+      <ul>
+        <li><a class="menu-item" href="#"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Monitoramento</a></li>
+        <li><a class="menu-item" href="#"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Power BI</a></li>
+      </ul>
+    </nav>
+
+    <main class="conteudo" id="conteudo">
+      <div class="titulo-linha">
+        <div>
+          <h1>Visão geral comercial</h1>
+          <p class="pergunta">Como estão a receita e a margem, e de onde vem a receita?</p>
+        </div>
+        <form class="filtros" aria-label="Filtros do painel">
+          <div class="campo">
+            <label for="periodo">Período</label>
+            <select id="periodo" name="periodo">
+              <option selected>Toda a base</option>
+              <option>Últimos 3 meses</option>
+              <option>Últimos 6 meses</option>
+              <option>Últimos 12 meses</option>
+              <option>Ano de 2026</option>
+              <option>Ano de 2025</option>
+              <option>Ano de 2024</option>
+              <option>Ano de 2023</option>
+              <option>Personalizado</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="regiao">Região</label>
+            <select id="regiao" name="regiao">
+              <option selected>Todas as regiões</option>
+              <option>Centro-Oeste</option>
+              <option>Nordeste</option>
+              <option>Norte</option>
+              <option>Sudeste</option>
+              <option>Sul</option>
+            </select>
+          </div>
+          <button class="botao botao-secundario limpar" type="button" aria-disabled="true">Limpar filtros</button>
+        </form>
+      </div>
+
+      <div class="selo-linha">
+        <span class="etiqueta etiqueta-info">
+          <svg class="icone-pequeno" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>
+          Base de demonstração, data fixa
+        </span>
+        <span>Data de corte 31/10/2026 · origem: snapshot</span>
+        <p class="resumo-filtro" aria-live="polite">Nov/2023 a out/2026, todas as regiões</p>
+      </div>
+
+      <h2 class="so-leitor">Indicadores</h2>
+      <ul class="indicadores">
+        <li class="indicador indicador-principal">
+          <span class="rotulo">Receita líquida</span>
+          <span class="valor" aria-hidden="true">R$&nbsp;104,1&nbsp;Mi</span>
+          <span class="so-leitor">R$ 104.092.777,27</span>
+          <span class="referencia">Receita bruta menos descontos</span>
+        </li>
+        <li class="indicador">
+          <span class="rotulo">Margem</span>
+          <span class="valor" aria-hidden="true">R$&nbsp;42,4&nbsp;Mi</span>
+          <span class="so-leitor">R$ 42.386.705,93</span>
+          <span class="referencia">Receita líquida menos custo</span>
+        </li>
+        <li class="indicador">
+          <span class="rotulo">Margem %</span>
+          <span class="valor">40,7%</span>
+          <span class="referencia">Sobre a receita líquida</span>
+        </li>
+        <li class="indicador">
+          <span class="rotulo">Receita bruta</span>
+          <span class="valor" aria-hidden="true">R$&nbsp;111,3&nbsp;Mi</span>
+          <span class="so-leitor">R$ 111.305.252,01</span>
+          <span class="referencia">Antes dos descontos</span>
+        </li>
+        <li class="indicador">
+          <span class="rotulo">Desconto</span>
+          <span class="valor" aria-hidden="true">R$&nbsp;7,2&nbsp;Mi</span>
+          <span class="so-leitor">R$ 7.212.474,74</span>
+          <span class="referencia">6,5% da receita bruta</span>
+        </li>
+        <li class="indicador">
+          <span class="rotulo">Custo</span>
+          <span class="valor" aria-hidden="true">R$&nbsp;61,7&nbsp;Mi</span>
+          <span class="so-leitor">R$ 61.706.071,34</span>
+          <span class="referencia">59,3% da receita líquida</span>
+        </li>
+        <li class="indicador">
+          <span class="rotulo">Quantidade</span>
+          <span class="valor">376.712</span>
+          <span class="referencia">Unidades vendidas</span>
+        </li>
+      </ul>
+
+      <div class="visuais">
+        <section class="bloco b-mensal" aria-labelledby="t-mensal">
+          <div class="bloco-cabeca">
+            <div>
+              <h2 id="t-mensal">Receita líquida e margem por mês</h2>
+              <p class="subtitulo">Colunas: receita líquida · linha: margem</p>
+            </div>
+            <button class="botao-fantasma" type="button" aria-pressed="false">Ver tabela</button>
+          </div>
+          <ul class="legenda">
+            <li><svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" fill="#1D5A8C"/></svg>Receita líquida</li>
+            <li><svg width="22" height="12" aria-hidden="true"><path d="M1 6h20" stroke="#C27C3A" stroke-width="2"/><circle cx="11" cy="6" r="3" fill="#C27C3A"/></svg>Margem</li>
+          </ul>
+          <div class="grafico">
+            <svg viewBox="0 0 1000 240" role="img" aria-label="Receita líquida e margem por mês, de nov/2023 a out/2026. Maior receita em dez/2025, R$ 3,9 Mi. Menor em fev/2024, R$ 2,1 Mi. Último mês, out/2026: receita de R$ 3,2 Mi e margem de R$ 1,3 Mi.">
+              <defs>
+                <marker id="ponto" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5"><circle cx="4" cy="4" r="3.2" fill="#C27C3A"/></marker>
+              </defs>
+              <g stroke="#EDF0F3" stroke-width="1">
+                <path d="M50 10H990M50 60H990M50 110H990M50 160H990"/>
+              </g>
+              <path d="M50 210H990" stroke="#C9D0D9" stroke-width="1"/>
+              <g fill="#5F6B7A" font-size="13" text-anchor="end">
+                <text x="44" y="214">R$ 0</text>
+                <text x="44" y="164">R$ 1 Mi</text>
+                <text x="44" y="114">R$ 2 Mi</text>
+                <text x="44" y="64">R$ 3 Mi</text>
+                <text x="44" y="14">R$ 4 Mi</text>
+              </g>
+              <g fill="#1D5A8C">
+                <rect x="55" y="95" width="16" height="115"/>
+                <rect x="81.1" y="80" width="16" height="130"/>
+                <rect x="107.2" y="100" width="16" height="110"/>
+                <rect x="133.3" y="105" width="16" height="105"/>
+                <rect x="159.4" y="90" width="16" height="120"/>
+                <rect x="185.6" y="85" width="16" height="125"/>
+                <rect x="211.7" y="80" width="16" height="130"/>
+                <rect x="237.8" y="85" width="16" height="125"/>
+                <rect x="263.9" y="75" width="16" height="135"/>
+                <rect x="290" y="70" width="16" height="140"/>
+                <rect x="316.1" y="75" width="16" height="135"/>
+                <rect x="342.2" y="65" width="16" height="145"/>
+                <rect x="368.3" y="60" width="16" height="150"/>
+                <rect x="394.4" y="45" width="16" height="165"/>
+                <rect x="420.5" y="80" width="16" height="130"/>
+                <rect x="446.7" y="85" width="16" height="125"/>
+                <rect x="472.8" y="70" width="16" height="140"/>
+                <rect x="498.9" y="65" width="16" height="145"/>
+                <rect x="525" y="60" width="16" height="150"/>
+                <rect x="551.1" y="65" width="16" height="145"/>
+                <rect x="577.2" y="55" width="16" height="155"/>
+                <rect x="603.3" y="50" width="16" height="160"/>
+                <rect x="629.4" y="55" width="16" height="155"/>
+                <rect x="655.5" y="45" width="16" height="165"/>
+                <rect x="681.6" y="40" width="16" height="170"/>
+                <rect x="707.8" y="15" width="16" height="195"/>
+                <rect x="733.9" y="60" width="16" height="150"/>
+                <rect x="760" y="65" width="16" height="145"/>
+                <rect x="786.1" y="55" width="16" height="155"/>
+                <rect x="812.2" y="50" width="16" height="160"/>
+                <rect x="838.3" y="45" width="16" height="165"/>
+                <rect x="864.4" y="50" width="16" height="160"/>
+                <rect x="890.5" y="40" width="16" height="170"/>
+                <rect x="916.6" y="35" width="16" height="175"/>
+                <rect x="942.7" y="45" width="16" height="165"/>
+                <rect x="968.8" y="50" width="16" height="160"/>
+              </g>
+              <polyline fill="none" stroke="#C27C3A" stroke-width="2.5" stroke-linejoin="round" marker-start="url(#ponto)" marker-mid="url(#ponto)" marker-end="url(#ponto)"
+                points="63,163.2 89.1,157.1 115.2,165.2 141.3,167.3 167.4,161.2 193.6,159.1 219.7,157.1 245.8,159.1 271.9,155.1 298,153 324.1,155.1 350.2,151 376.3,149 402.4,142.8 428.5,157.1 454.7,159.1 480.8,153 506.9,151 533,149 559.1,151 585.2,146.9 611.3,144.9 637.4,146.9 663.5,142.8 689.6,140.8 715.8,130.6 741.9,149 768,151 794.1,146.9 820.2,144.9 846.3,142.8 872.4,144.9 898.5,140.8 924.6,138.8 950.7,142.8 976.8,144.9"/>
+              <g fill="#5F6B7A" font-size="13" text-anchor="middle">
+                <text x="63" y="230">nov/23</text>
+                <text x="219.7" y="230">mai/24</text>
+                <text x="376.3" y="230">nov/24</text>
+                <text x="533" y="230">mai/25</text>
+                <text x="689.6" y="230">nov/25</text>
+                <text x="846.3" y="230">mai/26</text>
+                <text x="976.8" y="230">out/26</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <section class="bloco b-ponte" aria-labelledby="t-ponte">
+          <div class="bloco-cabeca">
+            <div>
+              <h2 id="t-ponte">Da receita bruta à margem</h2>
+              <p class="subtitulo">Quanto sai em desconto e em custo</p>
+            </div>
+            <button class="botao-fantasma" type="button" aria-pressed="false">Ver tabela</button>
+          </div>
+          <div class="grafico">
+            <svg viewBox="0 0 400 240" role="img" aria-label="Da receita bruta à margem: receita bruta de R$ 111,3 Mi, menos R$ 7,2 Mi de desconto, dá receita líquida de R$ 104,1 Mi; menos R$ 61,7 Mi de custo, dá margem de R$ 42,4 Mi.">
+              <path d="M16 200H392" stroke="#C9D0D9" stroke-width="1"/>
+              <path d="M80 42.3H104M152 52.5H176M224 52.5H248M296 139.9H320" stroke="#7D8796" stroke-width="1" stroke-dasharray="3 3"/>
+              <rect x="32" y="42.3" width="48" height="157.7" fill="#1D5A8C"/>
+              <rect x="104" y="42.3" width="48" height="10.2" fill="#7D8796"/>
+              <rect x="176" y="52.5" width="48" height="147.5" fill="#1D5A8C"/>
+              <rect x="248" y="52.5" width="48" height="87.4" fill="#7D8796"/>
+              <rect x="320" y="139.9" width="48" height="60.1" fill="#1D5A8C"/>
+              <g fill="#3D4756" font-size="12" text-anchor="middle" font-weight="600">
+                <text x="56" y="35">R$ 111,3 Mi</text>
+                <text x="128" y="35">-R$ 7,2 Mi</text>
+                <text x="200" y="45">R$ 104,1 Mi</text>
+                <text x="272" y="45">-R$ 61,7 Mi</text>
+                <text x="344" y="132">R$ 42,4 Mi</text>
+              </g>
+              <g fill="#5F6B7A" font-size="12" text-anchor="middle">
+                <text x="56" y="216">Receita</text><text x="56" y="231">bruta</text>
+                <text x="128" y="216">Desconto</text>
+                <text x="200" y="216">Receita</text><text x="200" y="231">líquida</text>
+                <text x="272" y="216">Custo</text>
+                <text x="344" y="216">Margem</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <section class="bloco b-linha" aria-labelledby="t-linha">
+          <div class="bloco-cabeca">
+            <div>
+              <h2 id="t-linha">Receita líquida por linha de produto</h2>
+              <p class="subtitulo">Margem % no rótulo</p>
+            </div>
+            <button class="botao-fantasma" type="button" aria-pressed="false">Ver tabela</button>
+          </div>
+          <div class="grafico">
+            <svg viewBox="0 0 400 150" role="img" aria-label="Receita líquida por linha de produto: Linha Premium, R$ 50,0 Mi com margem de 46,1%; Linha Performance, R$ 34,4 Mi com margem de 38,2%; Linha Essencial, R$ 19,7 Mi com margem de 31,5%.">
+              <g fill="#3D4756" font-size="12">
+                <text x="0" y="30">Premium</text>
+                <text x="0" y="78">Performance</text>
+                <text x="0" y="126">Essencial</text>
+              </g>
+              <g fill="#1D5A8C">
+                <rect x="88" y="14" width="170" height="24"/>
+                <rect x="88" y="62" width="117" height="24"/>
+                <rect x="88" y="110" width="67" height="24"/>
+              </g>
+              <g fill="#1B2430" font-size="12" font-weight="600">
+                <text x="264" y="30">R$ 50,0 Mi · 46,1%</text>
+                <text x="211" y="78">R$ 34,4 Mi · 38,2%</text>
+                <text x="161" y="126">R$ 19,7 Mi · 31,5%</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <section class="bloco b-porte" aria-labelledby="t-porte">
+          <div class="bloco-cabeca">
+            <div>
+              <h2 id="t-porte">Receita líquida por porte de cliente</h2>
+              <p class="subtitulo">Margem % no rótulo</p>
+            </div>
+            <button class="botao-fantasma" type="button" aria-pressed="false">Ver tabela</button>
+          </div>
+          <div class="grafico">
+            <svg viewBox="0 0 400 150" role="img" aria-label="Receita líquida por porte de cliente: Grande, R$ 52,1 Mi com margem de 41,2%; Médio, R$ 33,3 Mi com margem de 40,5%; Pequeno, R$ 18,7 Mi com margem de 39,6%.">
+              <g fill="#3D4756" font-size="12">
+                <text x="0" y="30">Grande</text>
+                <text x="0" y="78">Médio</text>
+                <text x="0" y="126">Pequeno</text>
+              </g>
+              <g fill="#1D5A8C">
+                <rect x="88" y="14" width="170" height="24"/>
+                <rect x="88" y="62" width="108.7" height="24"/>
+                <rect x="88" y="110" width="61" height="24"/>
+              </g>
+              <g fill="#1B2430" font-size="12" font-weight="600">
+                <text x="264" y="30">R$ 52,1 Mi · 41,2%</text>
+                <text x="202.7" y="78">R$ 33,3 Mi · 40,5%</text>
+                <text x="155" y="126">R$ 18,7 Mi · 39,6%</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <section class="bloco b-regiao" aria-labelledby="t-regiao">
+          <div class="bloco-cabeca">
+            <div>
+              <h2 id="t-regiao">Receita líquida por região</h2>
+              <p class="subtitulo">Região da venda · participação no rótulo</p>
+            </div>
+            <button class="botao-fantasma" type="button" aria-pressed="false">Ver tabela</button>
+          </div>
+          <div class="grafico">
+            <svg viewBox="0 0 400 180" role="img" aria-label="Receita líquida por região: Sudeste, R$ 35,4 Mi, 34,0% da receita; Sul, R$ 22,9 Mi, 22,0%; Centro-Oeste, R$ 20,8 Mi, 20,0%; Nordeste, R$ 16,7 Mi, 16,0%; Norte, R$ 8,3 Mi, 8,0%.">
+              <g fill="#3D4756" font-size="12">
+                <text x="0" y="24">Sudeste</text>
+                <text x="0" y="58">Sul</text>
+                <text x="0" y="92">Centro-Oeste</text>
+                <text x="0" y="126">Nordeste</text>
+                <text x="0" y="160">Norte</text>
+              </g>
+              <g fill="#1D5A8C">
+                <rect x="88" y="10" width="170" height="20"/>
+                <rect x="88" y="44" width="110" height="20"/>
+                <rect x="88" y="78" width="99.9" height="20"/>
+                <rect x="88" y="112" width="80.2" height="20"/>
+                <rect x="88" y="146" width="39.9" height="20"/>
+              </g>
+              <g fill="#1B2430" font-size="12" font-weight="600">
+                <text x="264" y="24">R$ 35,4 Mi · 34,0%</text>
+                <text x="204" y="58">R$ 22,9 Mi · 22,0%</text>
+                <text x="193.9" y="92">R$ 20,8 Mi · 20,0%</text>
+                <text x="174.2" y="126">R$ 16,7 Mi · 16,0%</text>
+                <text x="133.9" y="160">R$ 8,3 Mi · 8,0%</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <footer class="rodape">Dados fictícios, gerados para demonstração · Nexo, por B&amp;B Vector</footer>
+</body>
+</html>

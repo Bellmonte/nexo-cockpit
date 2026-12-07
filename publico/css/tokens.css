@@ -1,0 +1,144 @@
+/*
+ * Tokens do Nexo. Só variáveis, nenhuma regra de componente.
+ * Fonte de verdade do desenho: docs/design.md. Contraste conferido lá, par a par.
+ * Tema claro apenas na v1. Quebras de tela ficam no fim, como referência para JS,
+ * porque media query não lê variável CSS.
+ */
+:root {
+  /* Neutros */
+  --cor-tinta: #1B2430;               /* texto principal, valor, célula; 15,6:1 no branco */
+  --cor-tinta-marca: #16263D;         /* marca, título de página, item de menu atual; 13,0:1 no cabeçalho */
+  --cor-tinta-secundaria: #3D4756;    /* rótulo, cabeçalho de tabela, item de menu; 9,4:1 no branco */
+  --cor-tinta-suave: #5F6B7A;         /* subtítulo, eixo, metadado, rodapé; 5,4:1 no branco, 4,6:1 no cabeçalho */
+  --cor-superficie: #FFFFFF;          /* fundo de bloco, menu, campo */
+  --cor-fundo: #F3F5F8;               /* fundo da página, hover de item neutro */
+  --cor-cabecalho: #E8EEF5;           /* faixa do cabeçalho */
+  --cor-borda: #DDE2E8;               /* contorno de bloco, divisória (decorativa) */
+  --cor-borda-campo: #7D8796;         /* contorno de campo e de botão secundário; 3,6:1 no branco */
+  --cor-grade: #EDF0F3;               /* grade de gráfico, linha entre linhas de tabela */
+  --cor-neutro-fundo: #EDF0F3;        /* fundo de etiqueta neutra; texto secundário 8,2:1 */
+  --cor-esqueleto: #EDF0F3;           /* bloco de carregamento */
+  --cor-esqueleto-brilho: #F7F9FB;    /* faixa do brilho do esqueleto */
+  --cor-sobreposicao: rgb(27 36 48 / 0.48); /* fundo atrás de gaveta e diálogo */
+
+  /* Ação e destaque */
+  --cor-acao: #1D5A8C;                /* botão primário, link, foco, série principal; 7,2:1 no branco */
+  --cor-acao-hover: #174A73;          /* texto branco 9,2:1 */
+  --cor-acao-ativa: #123A5A;
+  --cor-acao-texto: #FFFFFF;          /* texto sobre a cor de ação */
+  --cor-acao-fundo: #E8F0F8;          /* item atual, filtro aplicado, balão da pergunta; ação 6,3:1 */
+  --cor-destaque-claro: #C9D8E8;      /* barra de dado em tabela; tinta 10,7:1 */
+  --cor-desabilitado-fundo: #C9D0D9;
+  --cor-desabilitado-texto: #3D4756;
+
+  /* Semânticas. Toda cor semântica vem junto de ícone e texto. */
+  --cor-sucesso: #1E7A4C;             /* 5,3:1 no branco, 4,6:1 no fundo de sucesso */
+  --cor-sucesso-fundo: #E9F2ED;
+  --cor-atencao: #9A6700;             /* ícone e borda; 4,2:1 no fundo de atenção */
+  --cor-atencao-texto: #7A5200;       /* texto de atenção; 7,1:1 no branco, 6,2:1 no fundo de atenção */
+  --cor-atencao-fundo: #F5F0E6;
+  --cor-erro: #B3261E;                /* 6,5:1 no branco, 5,5:1 no fundo de erro; branco sobre ele 6,5:1 */
+  --cor-erro-fundo: #F7E9E9;
+  --cor-info: #1D5A8C;
+  --cor-info-fundo: #E8F0F8;
+
+  /* Gráfico */
+  --grafico-serie-1: #1D5A8C;         /* série principal, 7,2:1 */
+  --grafico-serie-2: #C27C3A;         /* segunda série, 3,3:1; par azul e laranja separa bem para daltonismo */
+  --grafico-comparacao: #7D8796;      /* comparação, sempre tracejada; 3,6:1 */
+  --grafico-deducao: #7D8796;         /* barra que subtrai na ponte da receita */
+  --grafico-eixo: #5F6B7A;
+  --grafico-grade: #EDF0F3;
+  --grafico-categoria-1: #1D5A8C;
+  --grafico-categoria-2: #7D8796;
+  --grafico-categoria-3: #3E8E8B;
+  --grafico-categoria-4: #C27C3A;
+  --grafico-categoria-5: #6D5E99;
+  --grafico-categoria-6: #5B8DB8;
+  --grafico-categoria-7: #7A8835;
+  --grafico-categoria-8: #A86D8C;
+
+  /* Tipografia */
+  --fonte-texto: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fonte-codigo: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  --peso-regular: 400;
+  --peso-semibold: 600;
+  --peso-negrito: 700;
+  --peso-marca: 800;
+  --texto-xs: 0.75rem;     /* 12 px: piso. Eixo, legenda, etiqueta, metadado, faixa de aviso */
+  --texto-sm: 0.875rem;    /* 14 px: tabela, rótulo de campo, botão, item de menu */
+  --texto-base: 1rem;      /* 16 px: corpo, campo de formulário, resposta do agente */
+  --texto-md: 1.125rem;    /* 18 px: marca no celular */
+  --texto-lg: 1.25rem;     /* 20 px: título de página no celular */
+  --texto-xl: 1.5rem;      /* 24 px: título de página no desktop, valor de indicador */
+  --texto-2xl: 2rem;       /* 32 px: valor do indicador principal a partir de 1280 */
+  --altura-linha-texto: 1.5;
+  --altura-linha-titulo: 1.25;
+  --altura-linha-numero: 1.1;
+  --largura-leitura: 72ch;
+
+  /* Espaçamento, múltiplos de 4 */
+  --espaco-1: 0.25rem;     /* 4 */
+  --espaco-2: 0.5rem;      /* 8 */
+  --espaco-3: 0.75rem;     /* 12 */
+  --espaco-4: 1rem;        /* 16 */
+  --espaco-5: 1.5rem;      /* 24 */
+  --espaco-6: 2rem;        /* 32 */
+  --espaco-7: 3rem;        /* 48 */
+  --espaco-8: 4rem;        /* 64 */
+
+  /* Raio */
+  --raio-campo: 4px;       /* campo, botão, etiqueta quadrada */
+  --raio-bloco: 5px;       /* bloco de visual, cartão, diálogo */
+  --raio-indicador: 12px;  /* cartão de indicador */
+  --raio-pilula: 999px;    /* etiqueta de status, contador do sino */
+
+  /* Sombra */
+  --sombra-bloco: 1px 2px 4px rgb(201 208 217 / 0.8);
+  --sombra-flutuante: 0 8px 24px rgb(27 36 48 / 0.18);
+
+  /* Foco */
+  --foco-cor: #1D5A8C;
+  --foco-espessura: 2px;
+  --foco-afastamento: 2px;
+
+  /* Dimensões fixas, para o esqueleto ocupar o mesmo espaço do conteúdo */
+  --alvo-toque: 44px;
+  --altura-cabecalho: 56px;          /* abaixo de 768 */
+  --altura-cabecalho-largo: 64px;    /* a partir de 768 */
+  --altura-faixa-aviso: 28px;        /* aviso de autenticação simulada, abaixo de 768 */
+  --altura-rodape: 40px;
+  --largura-menu: 224px;
+  --largura-gaveta: min(320px, 85vw);
+  --altura-indicador: 104px;
+  --altura-linha-tabela: 44px;
+  --altura-grafico-celular: 260px;
+  --altura-grafico-mensal-celular: 280px;
+  --altura-grafico-minima: 240px;
+  --largura-conversa: 50rem;
+  --largura-pagina-texto: 68.75rem;  /* 1100 px, página de documentação */
+
+  /* Camadas */
+  --camada-cabecalho: 100;
+  --camada-sobreposicao: 190;
+  --camada-gaveta: 200;
+  --camada-dialogo: 300;
+  --camada-aviso-flutuante: 400;
+
+  /* Movimento */
+  --duracao-rapida: 120ms;
+  --duracao-media: 200ms;
+  --curva-padrao: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Quebras de tela, só para JS (matchMedia). No CSS, escreva o valor literal. */
+  --quebra-tablet: 768px;
+  --quebra-desktop: 1280px;
+  --quebra-tv: 1920px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duracao-rapida: 0ms;
+    --duracao-media: 0ms;
+  }
+}
