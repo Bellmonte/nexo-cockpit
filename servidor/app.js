@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import { carregarSessao, protegerApi } from './middleware/acesso.js';
 import { naoEncontrado, tratarErro } from './middleware/erros.js';
 import { paginaInexistente, rotaPaginas } from './rotas/paginas.js';
+import { rotaPaineis } from './rotas/paineis.js';
 import { rotaSaude } from './rotas/saude.js';
 import { rotaSessao } from './rotas/sessao.js';
 
@@ -21,7 +22,7 @@ export const DIRETIVAS_CSP = Object.freeze({
   frameAncestors: ["'none'"],
 });
 
-export function criarApp({ raiz, appDb, config, carga }) {
+export function criarApp({ raiz, appDb, config, carga, leitor }) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -50,6 +51,7 @@ export function criarApp({ raiz, appDb, config, carga }) {
   app.use('/api', protegerApi({ appDb }));
   app.use('/api', rotaSaude({ appDb, config, carga }));
   app.use('/api', rotaSessao({ appDb }));
+  app.use('/api', rotaPaineis({ leitor, carga }));
   app.use('/api', naoEncontrado);
 
   app.use(rotaPaginas({ appDb, raiz }));

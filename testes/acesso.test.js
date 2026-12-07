@@ -107,7 +107,8 @@ test('na API, cada perfil passa pela matriz, inclusive em rota que ainda não ex
     { caminho: '/api/power-bi', metodo: 'GET', area: 'power_bi' },
     { caminho: '/api/monitoramento/estado', metodo: 'GET', area: 'monitoramento' },
     { caminho: '/api/monitoramento/atualizar', metodo: 'POST', area: 'monitoramento_atualizar' },
-    { caminho: '/api/paineis/visao-geral', metodo: 'GET', area: 'paineis' },
+    // Os painéis já existem (bloco 5); a matriz é conferida numa rota do mesmo prefixo que não existe.
+    { caminho: '/api/paineis/inexistente', metodo: 'GET', area: 'paineis' },
     { caminho: '/api/agente/perguntar', metodo: 'POST', area: 'agente' },
     { caminho: '/api/notificacoes', metodo: 'GET', area: 'notificacoes' },
   ];

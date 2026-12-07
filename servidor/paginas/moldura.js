@@ -9,23 +9,31 @@ import { escapar, icone, iniciais } from './html.js';
 const AVISO_AUTENTICACAO = 'Autenticação simulada, não usar em produção';
 const RODAPE = 'Dados fictícios, gerados para demonstração · Nexo, por B&amp;B Vector';
 
-// O conteúdo de cada tela é lido uma vez, quando o app é montado.
+function lerTela(arquivo) {
+  return fs.readFileSync(new URL(`./telas/${arquivo}`, import.meta.url), 'utf8');
+}
+
+// O conteúdo de cada tela é lido uma vez, quando o app é montado. A barra de filtros é a mesma nos
+// dois painéis e entra no lugar da marca <!-- filtros -->.
 export function carregarTelas() {
+  const filtros = lerTela('_filtros.html');
   const conteudos = new Map();
   for (const tela of TELAS) {
-    conteudos.set(tela.rota, fs.readFileSync(new URL(`./telas/${tela.arquivo}`, import.meta.url), 'utf8'));
+    conteudos.set(tela.rota, lerTela(tela.arquivo).replace('<!-- filtros -->\n', filtros));
   }
   return conteudos;
 }
 
-function documento({ titulo, classeCorpo, perfil, estilos, scripts = [], preCarregarFonte = false, corpo }) {
+function documento({ titulo, classeCorpo, perfil, estilos, scripts = [], classicos = [], preCarregarFonte = false, corpo }) {
   const preload = preCarregarFonte
     ? '\n  <link rel="preload" as="font" type="font/woff2" href="/fontes/inter-var-latin.woff2" crossorigin>'
     : '';
   const folhas = ['/css/fontes.css', '/css/tokens.css', '/css/base.css', ...estilos]
     .map((href) => `\n  <link rel="stylesheet" href="${escapar(href)}">`)
     .join('');
-  const js = scripts.map((src) => `\n  <script type="module" src="${escapar(src)}"></script>`).join('');
+  // Biblioteca de terceiro em script clássico com defer: roda antes dos módulos, na ordem do documento.
+  const vendor = classicos.map((src) => `\n  <script defer src="${escapar(src)}"></script>`).join('');
+  const js = vendor + scripts.map((src) => `\n  <script type="module" src="${escapar(src)}"></script>`).join('');
   const atributoPerfil = perfil ? ` data-perfil="${escapar(perfil)}"` : '';
   return `<!doctype html>
 <html lang="pt-BR">
@@ -95,7 +103,16 @@ function menu(usuario, menuAtual) {
 }
 
 // Página com a moldura comum, para quem tem sessão.
-export function paginaComMoldura({ usuario, titulo, menuAtual = null, conteudo, scripts = [], preCarregarFonte = false }) {
+export function paginaComMoldura({
+  usuario,
+  titulo,
+  menuAtual = null,
+  conteudo,
+  scripts = [],
+  classicos = [],
+  estilos = [],
+  preCarregarFonte = false,
+}) {
   const corpo = `${cabecalho(usuario, menuAtual)}
 <div class="corpo">
   ${menu(usuario, menuAtual)}
@@ -108,8 +125,9 @@ ${conteudo}
     titulo,
     classeCorpo: 'pagina-portal',
     perfil: usuario.perfil,
-    estilos: ['/css/moldura.css'],
+    estilos: ['/css/moldura.css', ...estilos],
     scripts: ['/js/comum/moldura.js', ...scripts],
+    classicos,
     preCarregarFonte,
     corpo,
   });

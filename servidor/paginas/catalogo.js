@@ -9,6 +9,8 @@ export const TELAS = Object.freeze([
     area: 'paineis',
     menu: 'visao-geral',
     scripts: ['/js/paginas/inicio.js'],
+    classicos: ['/js/vendor/chart.umd.min.js'],
+    estilos: ['/css/painel.css'],
     preCarregarFonte: true,
   },
   {
@@ -18,6 +20,8 @@ export const TELAS = Object.freeze([
     area: 'paineis',
     menu: 'vendedores-e-regioes',
     scripts: ['/js/paginas/vendedores-e-regioes.js'],
+    classicos: ['/js/vendor/chart.umd.min.js'],
+    estilos: ['/css/painel.css'],
   },
   { rota: '/agente', arquivo: 'agente.html', titulo: 'Agente', area: 'agente', menu: 'agente', scripts: [] },
   {

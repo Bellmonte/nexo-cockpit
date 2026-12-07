@@ -1,13 +1,127 @@
-    <div class="titulo-pagina">
-      <h1>Visão geral comercial</h1>
-      <p class="pergunta">Como estão a receita e a margem, e de onde vem a receita?</p>
+    <div class="titulo-linha">
+      <div class="titulo-pagina">
+        <h1>Visão geral comercial</h1>
+        <p class="pergunta">Como estão a receita e a margem, e de onde vem a receita?</p>
+      </div>
+<!-- filtros -->
     </div>
-    <div class="selo-linha" data-selo-base>
-      <span class="etiqueta etiqueta-esqueleto" aria-hidden="true"></span>
-      <span class="so-leitor">Consultando o estado da base</span>
+    <div class="selo-linha">
+      <span class="selo" data-selo-base>
+        <span class="etiqueta etiqueta-esqueleto" aria-hidden="true"></span>
+        <span class="so-leitor">Consultando o estado da base</span>
+      </span>
+      <p class="resumo-filtro" id="resumo-filtro" aria-live="polite"></p>
     </div>
     <div class="faixa-base" data-faixa-base hidden></div>
-    <section class="bloco estado-vazio" aria-labelledby="estado-vazio-titulo">
-      <h2 id="estado-vazio-titulo">Painel em construção</h2>
-      <p>Os indicadores e os gráficos desta página entram numa próxima versão do portal. O selo acima já mostra o estado da base, com a data de corte e a origem dos dados.</p>
+    <div class="faixa-erro" id="painel-erro" hidden>
+      <div class="aviso aviso-erro"><svg class="icone-pequeno" aria-hidden="true" focusable="false"><use href="/img/icones.svg#erro"></use></svg><p>O servidor do portal não respondeu. Os números na tela podem estar desatualizados.</p><button class="botao botao-secundario" type="button">Tentar de novo</button></div>
+    </div>
+    <section class="bloco estado-vazio" id="painel-sem-base" aria-labelledby="sem-base-titulo" hidden>
+      <h2 id="sem-base-titulo">Sem dados para mostrar</h2>
+      <p id="painel-sem-base-texto">A base ainda não foi carregada.</p>
+      <div class="acoes" id="painel-sem-base-acao" hidden></div>
     </section>
+    <div id="painel-conteudo" aria-busy="true">
+      <p class="so-leitor" id="painel-carregando">Carregando a visão geral</p>
+      <h2 class="so-leitor">Indicadores</h2>
+      <ul class="indicadores">
+        <li class="indicador indicador-principal" data-indicador="receitaLiquida">
+          <span class="rotulo">Receita líquida</span>
+          <span class="valor"><span class="esqueleto esqueleto-valor"></span></span>
+          <span class="so-leitor" data-exato></span>
+          <span class="referencia" data-referencia>Receita bruta menos descontos</span>
+        </li>
+        <li class="indicador" data-indicador="margem">
+          <span class="rotulo">Margem</span>
+          <span class="valor"><span class="esqueleto esqueleto-valor"></span></span>
+          <span class="so-leitor" data-exato></span>
+          <span class="referencia" data-referencia>Receita líquida menos custo</span>
+        </li>
+        <li class="indicador" data-indicador="margemPct">
+          <span class="rotulo">Margem %</span>
+          <span class="valor"><span class="esqueleto esqueleto-valor"></span></span>
+          <span class="so-leitor" data-exato></span>
+          <span class="referencia" data-referencia>Sobre a receita líquida</span>
+        </li>
+        <li class="indicador" data-indicador="receitaBruta">
+          <span class="rotulo">Receita bruta</span>
+          <span class="valor"><span class="esqueleto esqueleto-valor"></span></span>
+          <span class="so-leitor" data-exato></span>
+          <span class="referencia" data-referencia>Antes dos descontos</span>
+        </li>
+        <li class="indicador" data-indicador="desconto">
+          <span class="rotulo">Desconto</span>
+          <span class="valor"><span class="esqueleto esqueleto-valor"></span></span>
+          <span class="so-leitor" data-exato></span>
+          <span class="referencia" data-referencia>Parte da receita bruta</span>
+        </li>
+        <li class="indicador" data-indicador="custo">
+          <span class="rotulo">Custo</span>
+          <span class="valor"><span class="esqueleto esqueleto-valor"></span></span>
+          <span class="so-leitor" data-exato></span>
+          <span class="referencia" data-referencia>Parte da receita líquida</span>
+        </li>
+        <li class="indicador" data-indicador="quantidade">
+          <span class="rotulo">Quantidade</span>
+          <span class="valor"><span class="esqueleto esqueleto-valor"></span></span>
+          <span class="so-leitor" data-exato></span>
+          <span class="referencia" data-referencia>Unidades vendidas</span>
+        </li>
+      </ul>
+      <div class="visuais visuais-p1">
+        <section class="bloco b-mensal" aria-labelledby="t-mensal" data-visual="mensal">
+          <div class="bloco-cabeca">
+            <div>
+              <h2 id="t-mensal">Receita líquida e margem por mês</h2>
+              <p class="subtitulo">Colunas: receita líquida · linha: margem</p>
+            </div>
+            <button class="botao-fantasma" type="button" aria-pressed="false" data-alternar>Ver tabela</button>
+          </div>
+          <ul class="legenda" aria-hidden="true">
+            <li><span class="legenda-coluna"></span>Receita líquida</li>
+            <li><span class="legenda-linha"></span>Margem</li>
+          </ul>
+          <div class="grafico esqueleto" aria-hidden="true"></div>
+        </section>
+        <section class="bloco b-ponte" aria-labelledby="t-ponte" data-visual="ponte">
+          <div class="bloco-cabeca">
+            <div>
+              <h2 id="t-ponte">Da receita bruta à margem</h2>
+              <p class="subtitulo">Quanto sai em desconto e em custo</p>
+            </div>
+            <button class="botao-fantasma" type="button" aria-pressed="false" data-alternar>Ver tabela</button>
+          </div>
+          <div class="grafico esqueleto" aria-hidden="true"></div>
+        </section>
+        <section class="bloco b-linha" aria-labelledby="t-linha" data-visual="linha">
+          <div class="bloco-cabeca">
+            <div>
+              <h2 id="t-linha">Receita líquida por linha de produto</h2>
+              <p class="subtitulo">Margem % no rótulo</p>
+            </div>
+            <button class="botao-fantasma" type="button" aria-pressed="false" data-alternar>Ver tabela</button>
+          </div>
+          <div class="grafico esqueleto" aria-hidden="true"></div>
+        </section>
+        <section class="bloco b-porte" aria-labelledby="t-porte" data-visual="porte">
+          <div class="bloco-cabeca">
+            <div>
+              <h2 id="t-porte">Receita líquida por porte de cliente</h2>
+              <p class="subtitulo">Margem % no rótulo</p>
+            </div>
+            <button class="botao-fantasma" type="button" aria-pressed="false" data-alternar>Ver tabela</button>
+          </div>
+          <div class="grafico esqueleto" aria-hidden="true"></div>
+        </section>
+        <section class="bloco b-regiao" aria-labelledby="t-regiao" data-visual="regiao">
+          <div class="bloco-cabeca">
+            <div>
+              <h2 id="t-regiao">Receita líquida por região</h2>
+              <p class="subtitulo">Região da venda · participação no rótulo</p>
+            </div>
+            <button class="botao-fantasma" type="button" aria-pressed="false" data-alternar>Ver tabela</button>
+          </div>
+          <div class="grafico esqueleto" aria-hidden="true"></div>
+        </section>
+      </div>
+    </div>

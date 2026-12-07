@@ -5,3 +5,6 @@ dados/** -text
 
 # Fontes são binárias e saem iguais ao arquivo da dependência.
 *.woff2 binary
+
+# Biblioteca de terceiro copiada pelo scripts/copiar-recursos.js: não se revisa linha a linha.
+publico/js/vendor/** -diff linguist-vendored

@@ -126,6 +126,8 @@ export function rotaPaginas({ appDb, raiz }) {
         menuAtual: tela.menu,
         conteudo: conteudos.get(tela.rota),
         scripts: tela.scripts,
+        classicos: tela.classicos ?? [],
+        estilos: tela.estilos ?? [],
         preCarregarFonte: tela.preCarregarFonte === true,
       }),
     );

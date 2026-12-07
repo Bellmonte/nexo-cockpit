@@ -1,5 +1,5 @@
 // npm run copiar-recursos
-// Copia as fontes e monta o sprite de ícones em publico/, a partir das dependências de
+// Copia as fontes e o Chart.js e monta o sprite de ícones em publico/, a partir das dependências de
 // desenvolvimento já instaladas. O resultado fica versionado, para o portal subir só com npm ci e
 // npm start; este script só precisa rodar de novo quando uma dessas dependências mudar de versão.
 //
@@ -7,6 +7,7 @@
 //   JetBrains Mono 400 (subconjunto latino) -> publico/fontes/jetbrains-mono-regular-latin.woff2
 //   licenças das fontes                     -> publico/fontes/OFL-Inter.txt e OFL-JetBrainsMono.txt
 //   ícones do Lucide usados pelo portal     -> publico/img/icones.svg, licença em LICENSE-lucide.txt
+//   Chart.js 4, pacote UMD minificado        -> publico/js/vendor/chart.umd.min.js, licença MIT ao lado
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -14,7 +15,7 @@ import { RAIZ_PROJETO } from '../servidor/caminhos.js';
 
 const MODULOS = path.join(RAIZ_PROJETO, 'node_modules');
 
-export const FONTES = Object.freeze([
+export const ARQUIVOS = Object.freeze([
   { de: '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2', para: 'publico/fontes/inter-var-latin.woff2' },
   {
     de: '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2',
@@ -23,6 +24,8 @@ export const FONTES = Object.freeze([
   { de: '@fontsource-variable/inter/LICENSE', para: 'publico/fontes/OFL-Inter.txt' },
   { de: '@fontsource/jetbrains-mono/LICENSE', para: 'publico/fontes/OFL-JetBrainsMono.txt' },
   { de: 'lucide-static/LICENSE', para: 'publico/img/LICENSE-lucide.txt' },
+  { de: 'chart.js/dist/chart.umd.min.js', para: 'publico/js/vendor/chart.umd.min.js' },
+  { de: 'chart.js/LICENSE.md', para: 'publico/js/vendor/LICENSE-chartjs.md' },
 ]);
 
 // Nome do ícone no portal -> nome do arquivo no Lucide. São os ícones da seção 7 do desenho.
@@ -89,7 +92,7 @@ ${simbolos}
 }
 
 export function copiarRecursos({ raiz = RAIZ_PROJETO } = {}) {
-  for (const { de, para } of FONTES) {
+  for (const { de, para } of ARQUIVOS) {
     const destino = path.join(raiz, para);
     fs.mkdirSync(path.dirname(destino), { recursive: true });
     fs.copyFileSync(path.join(MODULOS, de), destino);
@@ -100,7 +103,7 @@ export function copiarRecursos({ raiz = RAIZ_PROJETO } = {}) {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   try {
     copiarRecursos();
-    console.log(`Recursos copiados: ${FONTES.length} arquivos de fonte e licença, e ${Object.keys(ICONES).length} ícones em ${CAMINHO_SPRITE}.`);
+    console.log(`Recursos copiados: ${ARQUIVOS.length} arquivos de fonte, biblioteca e licença, e ${Object.keys(ICONES).length} ícones em ${CAMINHO_SPRITE}.`);
   } catch (erro) {
     console.error(`Não foi possível copiar os recursos: ${erro.message}`);
     console.error('Confira se as dependências de desenvolvimento estão instaladas (npm ci).');

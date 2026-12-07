@@ -1,0 +1,724 @@
+/*
+ * Painéis (docs/design.md, seções 5.2 a 5.4 e 6): barra de filtros, indicadores, blocos de gráfico,
+ * tabelas e o encaixe na TV. Carregado depois de moldura.css, só nas páginas de painel.
+ * Celular primeiro; quebras em 768, 1280 e 1920 px.
+ */
+
+/* Linha do título e barra de filtros */
+.titulo-linha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-3);
+  margin: 0;
+}
+
+.campo {
+  min-width: 0;
+}
+
+.campo label {
+  display: block;
+  margin-bottom: var(--espaco-1);
+  color: var(--cor-tinta);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-semibold);
+  line-height: 1.2;
+}
+
+.campo select {
+  width: 100%;
+  height: var(--alvo-toque);
+  padding: 0 var(--espaco-3);
+  border: 1px solid var(--cor-borda-campo);
+  border-radius: var(--raio-campo);
+  background-color: var(--cor-superficie);
+  color: var(--cor-tinta);
+  font: inherit;
+  font-size: var(--texto-base);
+}
+
+.campo select:hover {
+  border-color: var(--cor-tinta-secundaria);
+}
+
+/* Controle fora do padrão: pista de que há filtro ativo, repetida no resumo escrito. */
+.campo select[data-alterado] {
+  border-color: var(--cor-acao);
+  background-color: var(--cor-acao-fundo);
+}
+
+.campo select[aria-invalid="true"] {
+  border: 2px solid var(--cor-erro);
+}
+
+/* De e Até dividem uma linha; o erro do Até fica logo abaixo do par. */
+.campo-par {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--espaco-3);
+}
+
+.erro-campo {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-1);
+  color: var(--cor-erro);
+  font-size: var(--texto-sm);
+}
+
+.erro-campo .icone-pequeno {
+  margin-top: 3px;
+}
+
+.filtros .limpar {
+  align-self: end;
+}
+
+/* Selo da base e resumo do filtro */
+.selo {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+}
+
+.resumo-filtro {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-1);
+}
+
+.atualizando {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1);
+}
+
+.faixa-erro {
+  margin: 0 0 var(--espaco-4);
+}
+
+.faixa-erro .aviso {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.faixa-erro .aviso p {
+  flex: 1 1 16rem;
+}
+
+/* Indicadores */
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-4);
+  margin: 0 0 var(--espaco-4);
+  padding: 0;
+  list-style: none;
+}
+
+.indicador {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: var(--altura-indicador);
+  padding: var(--espaco-3) var(--espaco-2) var(--espaco-3) var(--espaco-4);
+  overflow: hidden;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-indicador);
+  box-shadow: var(--sombra-bloco);
+}
+
+.indicador::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--cor-acao);
+}
+
+.indicador-principal {
+  grid-column: span 2;
+}
+
+.rotulo {
+  overflow: hidden;
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-semibold);
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.valor {
+  min-height: 1.4rem;
+  font-size: var(--texto-lg);
+  font-weight: var(--peso-semibold);
+  line-height: var(--altura-linha-numero);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.indicador-principal .valor {
+  font-size: var(--texto-xl);
+}
+
+.referencia {
+  min-height: 1rem;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-xs);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.esqueleto-valor {
+  display: block;
+  width: 7rem;
+  height: 1.4rem;
+  border-radius: var(--raio-campo);
+}
+
+/* Blocos de visual */
+.visuais {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-4);
+}
+
+.visuais .bloco {
+  display: flex;
+  flex-direction: column;
+}
+
+.bloco-cabeca {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+}
+
+.bloco h2 {
+  font-size: var(--texto-base);
+  font-weight: var(--peso-semibold);
+  line-height: var(--altura-linha-titulo);
+}
+
+.subtitulo {
+  margin-top: 2px;
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-xs);
+}
+
+.botao-fantasma {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--alvo-toque);
+  margin-left: auto;
+  padding: 0 var(--espaco-2);
+  border: 1px solid transparent;
+  border-radius: var(--raio-campo);
+  background: transparent;
+  color: var(--cor-acao);
+  font: inherit;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.botao-fantasma:hover {
+  background: var(--cor-fundo);
+}
+
+.botao-fantasma[aria-pressed="true"] {
+  border: 2px solid var(--cor-acao);
+  background: var(--cor-acao-fundo);
+}
+
+.botao-fantasma[aria-disabled="true"] {
+  color: var(--cor-desabilitado-texto);
+  cursor: not-allowed;
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-4);
+  margin: var(--espaco-2) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-xs);
+}
+
+.legenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legenda-coluna {
+  width: 12px;
+  height: 12px;
+  background: var(--grafico-serie-1);
+}
+
+.legenda-serie-2 {
+  background: var(--grafico-serie-2);
+}
+
+/* Linha com ponto: a forma da série, além da cor. */
+.legenda-linha {
+  position: relative;
+  width: 22px;
+  height: 2px;
+  background: var(--grafico-serie-2);
+}
+
+.legenda-linha::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--grafico-serie-2);
+}
+
+.grafico {
+  position: relative;
+  height: var(--altura-grafico-celular);
+  margin-top: var(--espaco-2);
+  border-radius: var(--raio-campo);
+}
+
+.b-mensal .grafico {
+  height: var(--altura-grafico-mensal-celular);
+}
+
+.grafico-tela {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.grafico-aviso {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-3);
+  height: 100%;
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-sm);
+  text-align: center;
+}
+
+.tabela-alternavel {
+  height: 100%;
+  overflow: auto;
+}
+
+/* Tabelas */
+.tabela-bloco {
+  margin-top: var(--espaco-2);
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabela th,
+.tabela td {
+  height: var(--altura-linha-tabela);
+  padding: var(--espaco-1) var(--espaco-2);
+  border-bottom: 1px solid var(--cor-grade);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tabela thead th {
+  position: sticky;
+  top: 0;
+  background: var(--cor-superficie);
+  color: var(--cor-tinta-secundaria);
+  font-weight: var(--peso-semibold);
+}
+
+.tabela tbody th {
+  font-weight: var(--peso-regular);
+}
+
+.tabela tbody tr:hover {
+  background: var(--cor-fundo);
+}
+
+.tabela .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabela tfoot th,
+.tabela tfoot td {
+  background: var(--cor-fundo);
+  font-weight: var(--peso-semibold);
+}
+
+.esqueleto-celula {
+  display: block;
+  height: 0.875rem;
+  border-radius: var(--raio-campo);
+}
+
+.variacao-acima {
+  color: var(--cor-sucesso);
+  font-weight: var(--peso-semibold);
+}
+
+.variacao-abaixo {
+  color: var(--cor-erro);
+  font-weight: var(--peso-semibold);
+}
+
+.tabela-vazia td {
+  height: auto;
+  padding: var(--espaco-5) var(--espaco-2);
+  color: var(--cor-tinta-secundaria);
+  text-align: center;
+}
+
+/* Ranking: cabeçalho que ordena e barra de dado atrás da receita */
+.ordenar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espaco-1);
+  width: 100%;
+  min-height: var(--alvo-toque);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--peso-semibold);
+  cursor: pointer;
+}
+
+.ordenar .icone-pequeno {
+  opacity: 0;
+}
+
+th[aria-sort] .ordenar {
+  color: var(--cor-acao);
+}
+
+th[aria-sort] .ordenar .icone-pequeno {
+  opacity: 1;
+}
+
+th[aria-sort="ascending"] .ordenar .icone-pequeno {
+  transform: rotate(180deg);
+}
+
+.celula-barra {
+  position: relative;
+  isolation: isolate;
+}
+
+.barra-dado {
+  position: absolute;
+  inset: 8px 0 8px auto;
+  z-index: -1;
+  width: calc(var(--proporcao, 0) * 100%);
+  background: var(--cor-destaque-claro);
+}
+
+.vendedor-regiao {
+  display: block;
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-xs);
+}
+
+/* Celular: colunas por prioridade, sem rolagem lateral. Somem do th e do td juntas. */
+/* Valor de dinheiro nas tabelas do P2: cheio a partir de 768; no celular, o abreviado fica à vista
+   e o cheio continua lido pelo leitor de tela. */
+.valor-curto {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .tabela .col-opcional {
+    display: none;
+  }
+
+  .tabela {
+    font-size: var(--texto-xs);
+  }
+
+  .tabela th,
+  .tabela td {
+    padding: var(--espaco-1) 3px;
+  }
+
+  .tabela thead th,
+  .tabela thead th.num,
+  .tabela thead .ordenar {
+    white-space: normal;
+  }
+
+  /* A seta só ocupa lugar na coluna que está ordenando. */
+  .tabela th:not([aria-sort]) .ordenar .icone-pequeno {
+    display: none;
+  }
+
+  .tabela thead .ordenar {
+    text-align: right;
+  }
+
+  .tabela .valor-curto {
+    display: inline;
+  }
+
+  .tabela .valor-cheio {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* No cartão estreito, a referência quebra em até duas linhas em vez de ser cortada. */
+  .referencia {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.25;
+    white-space: normal;
+  }
+}
+
+@media (min-width: 768px) {
+  .filtros {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+
+  .filtros .campo-par {
+    grid-column: 1 / -1;
+  }
+
+  .valor {
+    font-size: var(--texto-xl);
+  }
+
+  .visuais-p1 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .b-mensal {
+    grid-column: 1 / -1;
+  }
+
+  .grafico,
+  .b-mensal .grafico {
+    height: 280px;
+  }
+
+  .vendedor-regiao {
+    display: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .titulo-linha {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--espaco-5);
+    min-height: 64px;
+  }
+
+  .titulo-linha {
+    flex-wrap: wrap;
+  }
+
+  /* Quando título e controles não cabem juntos (Personalizado perto de 1280), os controles descem
+     para a linha de baixo, ainda alinhados à direita. */
+  .titulo-pagina {
+    flex: 1 1 18rem;
+    min-width: 0;
+  }
+
+  /* Os controles ficam numa linha só, alinhados pela base dos campos. Com Personalizado, a linha
+     ganha De e Até e os campos encolhem; o erro do Até desce para baixo do par sem desalinhar os
+     outros controles, e a linha do título reserva o espaço dele enquanto ele estiver à vista. */
+  .filtros {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    margin-left: auto;
+    justify-content: flex-end;
+    align-items: flex-end;
+  }
+
+  .filtros > .campo {
+    width: 13rem;
+  }
+
+  .filtros:has(.campo-par:not([hidden])) > .campo {
+    width: 11rem;
+  }
+
+  .filtros .campo-par {
+    position: relative;
+    grid-template-columns: 8.5rem 8.5rem;
+  }
+
+  .filtros .erro-campo {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: var(--espaco-1);
+  }
+
+  .titulo-linha:has(.erro-campo:not([hidden])) {
+    padding-bottom: var(--espaco-7);
+  }
+
+  .filtros .limpar {
+    flex: none;
+  }
+
+  .selo-linha {
+    margin-top: var(--espaco-2);
+  }
+
+  .selo-linha .resumo-filtro {
+    margin-left: auto;
+  }
+
+  .indicadores {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .indicador-principal .valor {
+    font-size: var(--texto-2xl);
+  }
+
+  .visuais-p1 {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .b-mensal {
+    grid-column: span 8;
+  }
+
+  .b-ponte,
+  .b-linha,
+  .b-porte,
+  .b-regiao {
+    grid-column: span 4;
+  }
+
+  .visuais-p1 .bloco {
+    height: 320px;
+  }
+
+  .visuais-p1 .grafico,
+  .visuais-p1 .b-mensal .grafico {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+
+  .visuais-p2 {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .b-regioes-barras {
+    grid-column: span 5;
+    height: 340px;
+  }
+
+  .b-regioes-barras .grafico {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+
+  .b-regioes-tabela {
+    grid-column: span 7;
+    min-height: 340px;
+  }
+
+  .b-ranking {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1920px) {
+  .indicadores {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .indicador .valor {
+    font-size: var(--texto-xl);
+  }
+
+  .indicador-principal .valor {
+    font-size: var(--texto-2xl);
+  }
+}
+
+/* TV: a Visão geral inteira cabe na janela, quando a altura deixa. Abaixo de 872 px de altura a
+   regra não vale e a página rola, sem cortar nada. */
+@media (min-width: 1920px) and (min-height: 872px) {
+  body:has(.visuais-p1) .conteudo {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--altura-cabecalho-largo) - var(--altura-rodape));
+  }
+
+  body:has(.visuais-p1) #painel-conteudo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  body:has(.visuais-p1) .visuais-p1 {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(var(--altura-grafico-minima), 1fr) minmax(var(--altura-grafico-minima), 1fr);
+  }
+
+  body:has(.visuais-p1) .visuais-p1 .bloco {
+    height: auto;
+    min-height: 0;
+  }
+
+  body:has(.visuais-p1) .bloco h2 {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}

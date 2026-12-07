@@ -15,10 +15,14 @@ competir nesse ponto.
 O portal está em construção. Hoje já funcionam a base analítica local, a carga atômica validada
 contra o manifesto, o registro de cada carga, a entrada simulada com os usuários de demonstração, os
 três perfis com a autorização aplicada no servidor, o log de acesso e a moldura comum das telas
-(cabeçalho, menu, rodapé e o selo da base em uso). Painéis, agente, monitoramento, notificações,
-administração e a página de Power BI já têm a tela de pé, com um aviso de construção no lugar do
-conteúdo, e o conteúdo de cada uma entra nas próximas versões. As seções correspondentes deste README
-estão marcadas como em construção.
+(cabeçalho, menu, rodapé e o selo da base em uso). Os dois painéis também funcionam: a Visão geral
+comercial, com receita bruta e líquida, desconto, custo, margem, quantidade, a evolução mensal e a
+receita por linha de produto, porte e região, e Vendedores e regiões, com a tabela de regiões contra o
+peso de mercado e o ranking de vendedores. Os dois têm filtro de período e região guardado no
+endereço da página, mostram a data de corte e a origem da base, e cada gráfico tem a tabela com os
+valores exatos a um toque. Agente, monitoramento, notificações, administração e a página de Power BI
+já têm a tela de pé, com um aviso de construção no lugar do conteúdo, e o conteúdo de cada uma entra
+nas próximas versões. As seções correspondentes deste README estão marcadas como em construção.
 
 ## Pré-requisitos
 
@@ -85,7 +89,7 @@ projeto ao estado de recém-clonado.
 | `npm run carregar` | roda uma carga e mostra o desfecho; com `-- --forcar`, recarrega mesmo sem alteração |
 | `npm run restaurar-demo` | volta os usuários de demonstração ao estado inicial, encerra as sessões abertas e apaga o log de acesso |
 | `npm run atualizar-snapshot -- --gerador <pasta>` | regera o snapshot com o gerador-de-dados (ver abaixo) |
-| `npm run copiar-recursos` | copia de novo as fontes e o sprite de ícones das dependências para `publico/` (ver abaixo) |
+| `npm run copiar-recursos` | copia de novo as fontes, o sprite de ícones e o Chart.js das dependências para `publico/` (ver abaixo) |
 
 ### Usuários de demonstração
 
@@ -110,14 +114,16 @@ hora e a rota, sem endereço IP. Se o servidor não conseguir confirmar o perfil
 é negado. O `npm run restaurar-demo` pode rodar com o portal de pé; quem estiver com ele aberto volta
 para a entrada no próximo clique.
 
-### Fontes e ícones
+### Fontes, ícones e gráficos
 
-O portal usa o Inter e o JetBrains Mono, de licença SIL Open Font License 1.1, e ícones do Lucide, de
-licença ISC, todos servidos pelo próprio portal, sem nenhuma origem de terceiro. Os arquivos já vêm no
-repositório, em `publico/fontes/` e `publico/img/icones.svg`, junto com o texto das licenças. Eles
-saem das dependências de desenvolvimento (`@fontsource-variable/inter`, `@fontsource/jetbrains-mono`
-e `lucide-static`), e o `npm run copiar-recursos` só precisa rodar de novo quando uma delas mudar de
-versão; um teste confere que o que está versionado é igual ao que o script gera.
+O portal usa o Inter e o JetBrains Mono, de licença SIL Open Font License 1.1, ícones do Lucide, de
+licença ISC, e o Chart.js 4, de licença MIT, nos gráficos dos painéis, todos servidos pelo próprio
+portal, sem nenhuma origem de terceiro. Os arquivos já vêm no repositório, em `publico/fontes/`,
+`publico/img/icones.svg` e `publico/js/vendor/`, junto com o texto das licenças. Eles saem das
+dependências de desenvolvimento (`@fontsource-variable/inter`, `@fontsource/jetbrains-mono`,
+`lucide-static` e `chart.js`), e o `npm run copiar-recursos` só precisa rodar de novo quando uma delas
+mudar de versão; um teste confere que o que está versionado é igual ao que o script gera. O Chart.js
+só é carregado nas duas páginas de painel.
 
 ### Regerar o snapshot
 
@@ -155,13 +161,18 @@ são copiados para `dados/snapshot/comercial/`.
   negação quando o perfil não pode ser resolvido;
 - **portal**: entrada só com usuários ativos, sessão que sobrevive a recarregar e termina ao sair,
   eventos de entrada, página e saída no log, restauração que apaga log e sessões, telas sem estilo
-  embutido e fontes e ícones servidos pelo próprio portal.
+  embutido e fontes, ícones e Chart.js servidos pelo próprio portal;
+- **painéis**: sem filtro, os totais da Visão geral batem com as somas do manifesto, com diferença
+  máxima de R$ 0,01, e cada visual dos dois painéis soma o mesmo total; filtro de período relativo,
+  ano, região e personalizado aplicado a todos os visuais, com recusa do filtro inválido; data de
+  corte e origem da base em toda resposta; resposta sem base antes da primeira carga; acesso pela
+  matriz de perfis.
 
 ## Estrutura
 
 | Pasta | O que guarda |
 |---|---|
-| `servidor/` | aplicação Express: `rotas/`, `middleware/`, `acesso/` (matriz de acesso e regra por endereço), `paginas/` (moldura comum e conteúdo de cada tela), `base-analitica/` (carga e leitura do DuckDB) e `app-db/` (base da aplicação em `node:sqlite`) |
+| `servidor/` | aplicação Express: `rotas/`, `middleware/`, `acesso/` (matriz de acesso e regra por endereço), `paginas/` (moldura comum e conteúdo de cada tela), `paineis/` (filtro e agregações dos painéis), `base-analitica/` (carga e leitura do DuckDB) e `app-db/` (base da aplicação em `node:sqlite`) |
 | `publico/` | arquivos servidos a qualquer visitante, sem etapa de build: estilos, fontes, ícones e scripts das telas abertas a todos os perfis |
 | `restrito/` | scripts de área restrita, que o servidor só entrega a quem tem o perfil |
 | `dados/snapshot/comercial/` | os seis CSVs, o manifesto e o aviso de dado fictício |

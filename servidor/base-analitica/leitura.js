@@ -16,8 +16,13 @@ export const OPCOES_LEITURA = Object.freeze({
   lock_configuration: 'true',
 });
 
+// Instância só de leitura, para quem abre várias conexões sobre o mesmo arquivo.
+export function abrirInstanciaLeitura(caminhoAbsoluto) {
+  return DuckDBInstance.create(caminhoParaDuckdb(caminhoAbsoluto), { ...OPCOES_LEITURA });
+}
+
 export async function abrirLeitura(caminhoAbsoluto) {
-  const instancia = await DuckDBInstance.create(caminhoParaDuckdb(caminhoAbsoluto), { ...OPCOES_LEITURA });
+  const instancia = await abrirInstanciaLeitura(caminhoAbsoluto);
   let conexao;
   try {
     conexao = await instancia.connect();

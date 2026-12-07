@@ -1,13 +1,110 @@
-    <div class="titulo-pagina">
-      <h1>Vendedores e regiões</h1>
-      <p class="pergunta">Quem gera a receita, e com que margem?</p>
+    <div class="titulo-linha">
+      <div class="titulo-pagina">
+        <h1>Vendedores e regiões</h1>
+        <p class="pergunta">Quem gera a receita, e com que margem?</p>
+      </div>
+<!-- filtros -->
     </div>
-    <div class="selo-linha" data-selo-base>
-      <span class="etiqueta etiqueta-esqueleto" aria-hidden="true"></span>
-      <span class="so-leitor">Consultando o estado da base</span>
+    <div class="selo-linha">
+      <span class="selo" data-selo-base>
+        <span class="etiqueta etiqueta-esqueleto" aria-hidden="true"></span>
+        <span class="so-leitor">Consultando o estado da base</span>
+      </span>
+      <p class="resumo-filtro" id="resumo-filtro" aria-live="polite"></p>
     </div>
     <div class="faixa-base" data-faixa-base hidden></div>
-    <section class="bloco estado-vazio" aria-labelledby="estado-vazio-titulo">
-      <h2 id="estado-vazio-titulo">Painel em construção</h2>
-      <p>O ranking de vendedores e a comparação entre regiões entram numa próxima versão do portal. O selo acima já mostra o estado da base, com a data de corte e a origem dos dados.</p>
+    <div class="faixa-erro" id="painel-erro" hidden>
+      <div class="aviso aviso-erro"><svg class="icone-pequeno" aria-hidden="true" focusable="false"><use href="/img/icones.svg#erro"></use></svg><p>O servidor do portal não respondeu. Os números na tela podem estar desatualizados.</p><button class="botao botao-secundario" type="button">Tentar de novo</button></div>
+    </div>
+    <section class="bloco estado-vazio" id="painel-sem-base" aria-labelledby="sem-base-titulo" hidden>
+      <h2 id="sem-base-titulo">Sem dados para mostrar</h2>
+      <p id="painel-sem-base-texto">A base ainda não foi carregada.</p>
+      <div class="acoes" id="painel-sem-base-acao" hidden></div>
     </section>
+    <div id="painel-conteudo" aria-busy="true">
+      <p class="so-leitor" id="painel-carregando">Carregando vendedores e regiões</p>
+      <div class="visuais visuais-p2">
+        <section class="bloco b-regioes-barras" aria-labelledby="t-regioes-barras" data-visual="regioes-barras">
+          <div class="bloco-cabeca">
+            <div>
+              <h2 id="t-regioes-barras">Receita líquida e margem por região</h2>
+              <p class="subtitulo">Região da venda</p>
+            </div>
+            <button class="botao-fantasma" type="button" aria-pressed="false" data-alternar>Ver tabela</button>
+          </div>
+          <ul class="legenda" aria-hidden="true">
+            <li><span class="legenda-coluna"></span>Receita líquida</li>
+            <li><span class="legenda-coluna legenda-serie-2"></span>Margem</li>
+          </ul>
+          <div class="grafico esqueleto" aria-hidden="true"></div>
+        </section>
+        <section class="bloco b-regioes-tabela" aria-labelledby="t-regioes-tabela">
+          <div class="bloco-cabeca">
+            <div>
+              <h2 id="t-regioes-tabela">Regiões</h2>
+              <p class="subtitulo">Participação na receita comparada ao peso de mercado</p>
+            </div>
+          </div>
+          <div class="tabela-bloco">
+            <table class="tabela" id="tabela-regioes">
+              <caption class="so-leitor">Regiões: receita líquida, margem, participação na receita e diferença para o peso de mercado</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Região</th>
+                  <th scope="col" class="num">Receita líquida</th>
+                  <th scope="col" class="num col-opcional">Margem</th>
+                  <th scope="col" class="num col-opcional">Margem %</th>
+                  <th scope="col" class="num">Participação</th>
+                  <th scope="col" class="num col-opcional">Peso de mercado</th>
+                  <th scope="col" class="num">Diferença</th>
+                </tr>
+              </thead>
+              <tbody>
+              <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td></tr>
+              <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td></tr>
+              <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td></tr>
+              <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td></tr>
+              <tr class="linha-esqueleto" aria-hidden="true"><td><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td></tr>
+              </tbody>
+              <tfoot></tfoot>
+            </table>
+          </div>
+        </section>
+        <section class="bloco b-ranking" aria-labelledby="t-ranking">
+          <div class="bloco-cabeca">
+            <div>
+              <h2 id="t-ranking">Ranking de vendedores</h2>
+              <p class="subtitulo">Do maior para o menor na coluna escolhida</p>
+            </div>
+          </div>
+          <div class="tabela-bloco">
+            <table class="tabela tabela-ranking" id="tabela-ranking">
+              <caption class="so-leitor">Ranking de vendedores. Os cabeçalhos das colunas de número ordenam a tabela.</caption>
+              <thead>
+                <tr>
+                  <th scope="col" class="num">Posição</th>
+                  <th scope="col">Vendedor</th>
+                  <th scope="col" class="col-opcional">Região do vendedor</th>
+                  <th scope="col" class="num" data-ordenar="receitaLiquida" aria-sort="descending"><button class="ordenar" type="button">Receita líquida<svg class="icone-pequeno" aria-hidden="true" focusable="false"><use href="/img/icones.svg#seta-baixo"></use></svg></button></th>
+                  <th scope="col" class="num col-opcional" data-ordenar="margem"><button class="ordenar" type="button">Margem<svg class="icone-pequeno" aria-hidden="true" focusable="false"><use href="/img/icones.svg#seta-baixo"></use></svg></button></th>
+                  <th scope="col" class="num" data-ordenar="margemPct"><button class="ordenar" type="button">Margem %<svg class="icone-pequeno" aria-hidden="true" focusable="false"><use href="/img/icones.svg#seta-baixo"></use></svg></button></th>
+                  <th scope="col" class="num col-opcional" data-ordenar="quantidade"><button class="ordenar" type="button">Quantidade<svg class="icone-pequeno" aria-hidden="true" focusable="false"><use href="/img/icones.svg#seta-baixo"></use></svg></button></th>
+                </tr>
+              </thead>
+              <tbody>
+              <tr class="linha-esqueleto" aria-hidden="true"><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td></tr>
+              <tr class="linha-esqueleto" aria-hidden="true"><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td></tr>
+              <tr class="linha-esqueleto" aria-hidden="true"><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td></tr>
+              <tr class="linha-esqueleto" aria-hidden="true"><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td></tr>
+              <tr class="linha-esqueleto" aria-hidden="true"><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td></tr>
+              <tr class="linha-esqueleto" aria-hidden="true"><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td></tr>
+              <tr class="linha-esqueleto" aria-hidden="true"><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td></tr>
+              <tr class="linha-esqueleto" aria-hidden="true"><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td></tr>
+              <tr class="linha-esqueleto" aria-hidden="true"><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td></tr>
+              <tr class="linha-esqueleto" aria-hidden="true"><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td><span class="esqueleto esqueleto-celula"></span></td><td class="col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td><td class="num"><span class="esqueleto esqueleto-celula"></span></td><td class="num col-opcional"><span class="esqueleto esqueleto-celula"></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>

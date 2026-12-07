@@ -8,7 +8,7 @@ import { after, before, beforeEach, test } from 'node:test';
 import { RAIZ_PROJETO } from '../servidor/caminhos.js';
 import { restaurarDemo } from '../servidor/app-db/demo.js';
 import { TELAS } from '../servidor/paginas/catalogo.js';
-import { CAMINHO_SPRITE, FONTES, ICONES, montarSprite } from '../scripts/copiar-recursos.js';
+import { ARQUIVOS, CAMINHO_SPRITE, ICONES, montarSprite } from '../scripts/copiar-recursos.js';
 import { entrarComo, limparRaiz, pedir, prepararRaiz, subirPortal } from './apoio.js';
 
 const AVISO = 'Autenticação simulada, não usar em produção';
@@ -233,10 +233,10 @@ test('fontes, ícones e estilos saem do próprio portal', async () => {
 test('os recursos versionados batem com o que o script copia das dependências', () => {
   const lido = fs.readFileSync(path.join(RAIZ_PROJETO, CAMINHO_SPRITE), 'utf8').replaceAll('\r\n', '\n');
   assert.equal(lido, montarSprite(), 'rode npm run copiar-recursos');
-  for (const { de, para } of FONTES) {
+  for (const { de, para } of ARQUIVOS) {
     const origem = fs.readFileSync(path.join(RAIZ_PROJETO, 'node_modules', de));
     const destino = fs.readFileSync(path.join(RAIZ_PROJETO, para));
-    if (para.endsWith('.txt')) {
+    if (/\.(txt|md)$/.test(para)) {
       assert.equal(destino.toString('utf8').replaceAll('\r\n', '\n'), origem.toString('utf8').replaceAll('\r\n', '\n'), para);
     } else {
       assert.ok(origem.equals(destino), `${para} igual ao da dependência`);
