@@ -1,0 +1,413 @@
+/*
+ * Moldura comum das telas depois da entrada: cabeçalho, menu lateral e gaveta, conteúdo, selo da
+ * base e rodapé (docs/design.md, seção 3). Celular primeiro; quebras em 768, 1280 e 1920 px.
+ */
+.pagina-portal {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Cabeçalho */
+.cabecalho {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  height: var(--altura-cabecalho);
+  padding: 0 var(--espaco-3);
+  background: var(--cor-cabecalho);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: var(--alvo-toque);
+  padding: 0 var(--espaco-1);
+  border-radius: var(--raio-campo);
+  color: var(--cor-tinta-marca);
+  font-size: var(--texto-md);
+  font-weight: var(--peso-marca);
+  line-height: 1;
+  text-decoration: none;
+}
+
+.marca img {
+  width: 28px;
+  height: 28px;
+}
+
+.aviso-auth {
+  display: none;
+}
+
+.cabecalho-acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin-left: auto;
+}
+
+.cabecalho-acoes .botao-icone[aria-current="page"] {
+  background: var(--cor-acao-fundo);
+  color: var(--cor-acao);
+}
+
+.usuario-celular {
+  position: relative;
+}
+
+.menu-usuario {
+  position: absolute;
+  top: calc(100% + var(--espaco-1));
+  right: 0;
+  z-index: var(--camada-dialogo);
+  min-width: 14rem;
+  padding: var(--espaco-3);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-bloco);
+  box-shadow: var(--sombra-flutuante);
+}
+
+.menu-usuario-nome {
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-semibold);
+}
+
+.menu-usuario-perfil {
+  margin-bottom: var(--espaco-3);
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-xs);
+}
+
+.menu-usuario .botao {
+  width: 100%;
+}
+
+.so-largo {
+  display: none;
+}
+
+.usuario {
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.usuario-texto {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.usuario-texto strong {
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-semibold);
+}
+
+.usuario-texto span {
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-xs);
+}
+
+.faixa-aviso {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--altura-faixa-aviso);
+  padding: var(--espaco-1) var(--espaco-4);
+  background: var(--cor-atencao-fundo);
+  border-bottom: 1px solid var(--cor-borda);
+  color: var(--cor-atencao-texto);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-semibold);
+  line-height: 1.3;
+  text-align: center;
+}
+
+.faixa-aviso .icone-pequeno {
+  color: var(--cor-atencao);
+}
+
+/* Corpo: menu e conteúdo */
+.corpo {
+  flex: 1;
+}
+
+.menu {
+  display: none;
+  background: var(--cor-superficie);
+}
+
+.menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-secao {
+  margin: var(--espaco-4) var(--espaco-5) var(--espaco-1);
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-semibold);
+}
+
+.menu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-height: var(--alvo-toque);
+  padding: 0 var(--espaco-4) 0 var(--espaco-5);
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-semibold);
+  text-decoration: none;
+}
+
+.menu-item:hover {
+  background: var(--cor-fundo);
+  color: var(--cor-tinta-marca);
+}
+
+.menu-item:focus-visible {
+  outline-offset: calc(var(--foco-espessura) * -1);
+}
+
+/* Item atual: fundo, cor e a barra de 4 px, que é o sinal que não depende de cor. */
+.menu-item[aria-current="page"] {
+  background: var(--cor-acao-fundo);
+  color: var(--cor-acao);
+}
+
+.menu-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--cor-acao);
+}
+
+/* Gaveta do celular */
+.gaveta-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--altura-cabecalho);
+  padding: 0 var(--espaco-2) 0 var(--espaco-5);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.gaveta-titulo {
+  color: var(--cor-tinta-marca);
+  font-size: var(--texto-base);
+  font-weight: var(--peso-semibold);
+}
+
+.menu[data-aberto="true"] {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: var(--camada-gaveta);
+  display: block;
+  width: var(--largura-gaveta);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: var(--sombra-flutuante);
+  animation: entrar-gaveta var(--duracao-media) var(--curva-padrao);
+}
+
+@keyframes entrar-gaveta {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+.rolagem-travada {
+  overflow: hidden;
+}
+
+.sobreposicao {
+  position: fixed;
+  inset: 0;
+  z-index: var(--camada-sobreposicao);
+  background: var(--cor-sobreposicao);
+}
+
+.conteudo {
+  min-width: 0;
+  padding: var(--espaco-4);
+}
+
+.conteudo:focus {
+  outline: none;
+}
+
+/* Título da página, pergunta e selo da base */
+.titulo-pagina h1 {
+  color: var(--cor-tinta-marca);
+  font-size: var(--texto-lg);
+  font-weight: var(--peso-semibold);
+  line-height: var(--altura-linha-titulo);
+}
+
+.pergunta {
+  margin-top: 2px;
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-sm);
+}
+
+.selo-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+  min-height: 24px;
+  margin: var(--espaco-3) 0 var(--espaco-4);
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-xs);
+}
+
+.faixa-base {
+  margin: 0 0 var(--espaco-4);
+}
+
+.faixa-base a {
+  margin-left: var(--espaco-1);
+  font-weight: var(--peso-semibold);
+  white-space: nowrap;
+}
+
+/* Bloco branco e estado vazio */
+.bloco {
+  min-width: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-bloco);
+  box-shadow: var(--sombra-bloco);
+}
+
+.titulo-pagina + .estado-vazio {
+  margin-top: var(--espaco-4);
+}
+
+.estado-vazio {
+  max-width: var(--largura-leitura);
+  padding: var(--espaco-5);
+}
+
+.estado-vazio h2 {
+  margin-bottom: var(--espaco-2);
+  font-size: var(--texto-base);
+  font-weight: var(--peso-semibold);
+  line-height: var(--altura-linha-titulo);
+}
+
+.estado-vazio p {
+  color: var(--cor-tinta-secundaria);
+}
+
+/* Acesso negado e página não encontrada */
+.pagina-aviso {
+  max-width: var(--largura-leitura);
+  padding-top: var(--espaco-4);
+}
+
+.pagina-aviso h1 {
+  margin-bottom: var(--espaco-3);
+  color: var(--cor-tinta-marca);
+  font-size: var(--texto-lg);
+  font-weight: var(--peso-semibold);
+  line-height: var(--altura-linha-titulo);
+}
+
+.pagina-aviso p {
+  color: var(--cor-tinta-secundaria);
+}
+
+/* Celular: o botão da gaveta e a faixa de aviso só existem abaixo de 768. */
+@media (min-width: 768px) {
+  .so-celular {
+    display: none !important;
+  }
+
+  .so-largo {
+    display: inline-flex;
+  }
+
+  .cabecalho {
+    position: sticky;
+    top: 0;
+    z-index: var(--camada-cabecalho);
+    gap: var(--espaco-3);
+    height: var(--altura-cabecalho-largo);
+    padding: 0 var(--espaco-5);
+  }
+
+  .marca {
+    font-size: var(--texto-lg);
+  }
+
+  .aviso-auth {
+    display: inline-flex;
+  }
+
+  /* De 768 a 1279 o nome fica só para leitor de tela; as iniciais levam o title. */
+  .usuario-texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .corpo {
+    display: grid;
+    grid-template-columns: var(--largura-menu) minmax(0, 1fr);
+  }
+
+  .menu {
+    display: block;
+    padding: var(--espaco-2) 0;
+    border-right: 1px solid var(--cor-borda);
+  }
+
+  .sobreposicao {
+    display: none;
+  }
+
+  .conteudo {
+    padding: var(--espaco-5);
+  }
+
+  .titulo-pagina h1,
+  .pagina-aviso h1 {
+    font-size: var(--texto-xl);
+  }
+}
+
+@media (min-width: 1280px) {
+  .usuario-texto {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+  }
+}
+
+@media (min-width: 1920px) {
+  .conteudo {
+    padding: var(--espaco-5) var(--espaco-6) var(--espaco-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu[data-aberto="true"] {
+    animation: none;
+  }
+}

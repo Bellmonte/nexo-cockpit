@@ -13,10 +13,12 @@ competir nesse ponto.
 ## Situação do projeto
 
 O portal está em construção. Hoje já funcionam a base analítica local, a carga atômica validada
-contra o manifesto, o registro de cada carga, os usuários de demonstração e um servidor mínimo que
-responde o estado da base. Painéis, agente, monitoramento, notificações, administração e a página
-de Power BI entram nas próximas versões, e as seções correspondentes deste README estão marcadas
-como em construção.
+contra o manifesto, o registro de cada carga, a entrada simulada com os usuários de demonstração, os
+três perfis com a autorização aplicada no servidor, o log de acesso e a moldura comum das telas
+(cabeçalho, menu, rodapé e o selo da base em uso). Painéis, agente, monitoramento, notificações,
+administração e a página de Power BI já têm a tela de pé, com um aviso de construção no lugar do
+conteúdo, e o conteúdo de cada uma entra nas próximas versões. As seções correspondentes deste README
+estão marcadas como em construção.
 
 ## Pré-requisitos
 
@@ -36,7 +38,8 @@ npm ci
 npm start
 ```
 
-Abra `http://localhost:3000`. A página inicial mostra a data de corte e a origem da base carregada.
+Abra `http://localhost:3000`. A entrada lista os seis usuários de demonstração: escolha um e o
+portal abre na Visão geral, com a data de corte e a origem da base carregada logo abaixo do título.
 Na primeira subida o servidor carrega o snapshot, o que leva poucos segundos.
 
 Sem arquivo `.env`, o Node escreve no terminal que não o encontrou e segue com os valores padrão.
@@ -80,14 +83,41 @@ projeto ao estado de recém-clonado.
 | `npm start` | sobe o portal e carrega a base em segundo plano |
 | `npm test` | roda todos os testes automatizados |
 | `npm run carregar` | roda uma carga e mostra o desfecho; com `-- --forcar`, recarrega mesmo sem alteração |
-| `npm run restaurar-demo` | volta os usuários de demonstração ao estado inicial |
+| `npm run restaurar-demo` | volta os usuários de demonstração ao estado inicial, encerra as sessões abertas e apaga o log de acesso |
 | `npm run atualizar-snapshot -- --gerador <pasta>` | regera o snapshot com o gerador-de-dados (ver abaixo) |
+| `npm run copiar-recursos` | copia de novo as fontes e o sprite de ícones das dependências para `publico/` (ver abaixo) |
 
 ### Usuários de demonstração
 
-São seis pessoas fictícias, duas por perfil: gestor, analista e administrador. A entrada no portal
-será por escolha de usuário, sem senha, e com o aviso de que a autenticação é simulada e não serve
-para produção.
+São seis pessoas fictícias, duas por perfil: gestor, analista e administrador. A entrada no portal é
+por escolha de usuário, sem senha, e a própria entrada e o cabeçalho de toda tela avisam que a
+autenticação é simulada e não serve para produção: qualquer pessoa com acesso ao endereço entra como
+qualquer usuário. A sessão fica num cookie que o JavaScript da página não lê, sobrevive a recarregar a
+página, termina ao clicar em Sair e dura no máximo 12 horas.
+
+O que cada perfil acessa é decidido no servidor, e o menu só mostra o que o perfil pode abrir:
+
+| Área | Gestor | Analista | Administrador |
+|---|---|---|---|
+| Painéis, agente e notificações | sim | sim | sim |
+| Monitoramento | não | leitura | leitura e atualizar agora |
+| Página Power BI | não | sim | sim |
+| Administração | não | não | sim |
+
+Fora do perfil, a página responde com acesso negado e a API com 403 em JSON, e o evento vai para o
+log de acesso junto com a entrada, a saída e cada página aberta. O log guarda usuário, perfil, data e
+hora e a rota, sem endereço IP. Se o servidor não conseguir confirmar o perfil de quem pede, o acesso
+é negado. O `npm run restaurar-demo` pode rodar com o portal de pé; quem estiver com ele aberto volta
+para a entrada no próximo clique.
+
+### Fontes e ícones
+
+O portal usa o Inter e o JetBrains Mono, de licença SIL Open Font License 1.1, e ícones do Lucide, de
+licença ISC, todos servidos pelo próprio portal, sem nenhuma origem de terceiro. Os arquivos já vêm no
+repositório, em `publico/fontes/` e `publico/img/icones.svg`, junto com o texto das licenças. Eles
+saem das dependências de desenvolvimento (`@fontsource-variable/inter`, `@fontsource/jetbrains-mono`
+e `lucide-static`), e o `npm run copiar-recursos` só precisa rodar de novo quando uma delas mudar de
+versão; um teste confere que o que está versionado é igual ao que o script gera.
 
 ### Regerar o snapshot
 
@@ -119,14 +149,21 @@ são copiados para `dados/snapshot/comercial/`.
   anexar outra base, extensão e mudança de configuração;
 - **servidor**: `/api/saude`, página estática e política de segurança de conteúdo sem origem de
   terceiro;
-- **base da aplicação**: modo WAL, migração, usuários de demonstração e restauração.
+- **base da aplicação**: modo WAL, migração, usuários de demonstração e restauração;
+- **autorização**: a matriz de acesso perfil por perfil nas páginas, na API e no código de área
+  restrita, o 403 com o evento no log, variações do endereço que tentam escapar da regra, e a
+  negação quando o perfil não pode ser resolvido;
+- **portal**: entrada só com usuários ativos, sessão que sobrevive a recarregar e termina ao sair,
+  eventos de entrada, página e saída no log, restauração que apaga log e sessões, telas sem estilo
+  embutido e fontes e ícones servidos pelo próprio portal.
 
 ## Estrutura
 
 | Pasta | O que guarda |
 |---|---|
-| `servidor/` | aplicação Express: `rotas/`, `middleware/`, `base-analitica/` (carga e leitura do DuckDB) e `app-db/` (base da aplicação em `node:sqlite`) |
-| `publico/` | arquivos servidos ao navegador, sem etapa de build |
+| `servidor/` | aplicação Express: `rotas/`, `middleware/`, `acesso/` (matriz de acesso e regra por endereço), `paginas/` (moldura comum e conteúdo de cada tela), `base-analitica/` (carga e leitura do DuckDB) e `app-db/` (base da aplicação em `node:sqlite`) |
+| `publico/` | arquivos servidos a qualquer visitante, sem etapa de build: estilos, fontes, ícones e scripts das telas abertas a todos os perfis |
+| `restrito/` | scripts de área restrita, que o servidor só entrega a quem tem o perfil |
 | `dados/snapshot/comercial/` | os seis CSVs, o manifesto e o aviso de dado fictício |
 | `scripts/` | carga, restauração da demonstração e atualização do snapshot |
 | `testes/` | testes automatizados |

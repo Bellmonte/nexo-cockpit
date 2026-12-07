@@ -5,6 +5,7 @@ import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { PASTAS, absolutoDaRaiz } from '../servidor/caminhos.js';
 import { abrirAppDb } from '../servidor/app-db/banco.js';
+import { MIGRACOES } from '../servidor/app-db/migracoes.js';
 import { restaurarDemo } from '../servidor/app-db/demo.js';
 import { USUARIOS_DEMO, listarUsuarios } from '../servidor/app-db/usuarios.js';
 import { lerConfig } from '../servidor/config.js';
@@ -31,7 +32,7 @@ test('a base da aplicação abre em WAL e com chave estrangeira ligada', () => {
 test('abrir de novo não reaplica migração nem duplica usuário', () => {
   const outra = abrirAppDb(absolutoDaRaiz(raiz, PASTAS.appDb));
   try {
-    assert.equal(outra.prepare('SELECT count(*) AS n FROM migracoes').get().n, 1);
+    assert.equal(outra.prepare('SELECT count(*) AS n FROM migracoes').get().n, MIGRACOES.length);
     assert.equal(outra.prepare('SELECT count(*) AS n FROM usuarios').get().n, 6);
   } finally {
     outra.close();

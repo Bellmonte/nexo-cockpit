@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { criarApp } from '../servidor/app.js';
 import { PASTAS, RAIZ_PROJETO, absolutoDaRaiz } from '../servidor/caminhos.js';
 import { lerConfig } from '../servidor/config.js';
 import { criarContexto } from '../servidor/contexto.js';
@@ -59,4 +60,42 @@ export function gravarManifestoJson(raiz, dado) {
 export async function contarLinhas(conexao, tabela) {
   const r = await conexao.runAndReadAll(`SELECT count(*)::INTEGER AS total FROM ${tabela}`);
   return r.getRowObjectsJS()[0].total;
+}
+
+// Portal de pé numa porta livre, com a página estática e os scripts restritos do projeto e os
+// dados na raiz temporária. Devolve o endereço e uma função para derrubar tudo.
+export async function subirPortal(raiz) {
+  const ctx = criarContextoTeste(raiz);
+  const app = criarApp({ ...ctx, raiz: RAIZ_PROJETO });
+  const servidor = await new Promise((ok) => {
+    const s = app.listen(0, '127.0.0.1', () => ok(s));
+  });
+  const base = `http://127.0.0.1:${servidor.address().port}`;
+  return {
+    ctx,
+    base,
+    async derrubar() {
+      await new Promise((ok) => servidor.close(ok));
+      ctx.fechar();
+    },
+  };
+}
+
+// Pedido sem seguir redirecionamento, com o cookie da sessão quando houver.
+export function pedir(base, caminho, { cookie, metodo = 'GET', corpo, tipo } = {}) {
+  const headers = {};
+  if (cookie) headers.cookie = cookie;
+  if (tipo) headers['content-type'] = tipo;
+  return fetch(`${base}${caminho}`, { method: metodo, headers, body: corpo, redirect: 'manual' });
+}
+
+// Abre a sessão do usuário e devolve o cookie pronto para o próximo pedido.
+export async function entrarComo(base, usuarioId) {
+  const r = await pedir(base, '/api/sessao', {
+    metodo: 'POST',
+    tipo: 'application/json',
+    corpo: JSON.stringify({ usuarioId }),
+  });
+  if (r.status !== 201) throw new Error(`a entrada como ${usuarioId} respondeu ${r.status}`);
+  return r.headers.get('set-cookie').split(';')[0];
 }

@@ -32,3 +32,15 @@ export function restaurarUsuarios(db) {
 export function listarUsuarios(db) {
   return db.prepare('SELECT id, nome, perfil, ativo FROM usuarios ORDER BY id').all();
 }
+
+// Lista da entrada: só quem está ativo, na ordem dos grupos da tela e por nome dentro de cada um.
+export function listarUsuariosAtivos(db) {
+  return db
+    .prepare(
+      `SELECT id, nome, perfil FROM usuarios
+        WHERE ativo = 1
+        ORDER BY CASE perfil WHEN 'gestor' THEN 1 WHEN 'analista' THEN 2 WHEN 'administrador' THEN 3 ELSE 4 END,
+                 nome, id`,
+    )
+    .all();
+}

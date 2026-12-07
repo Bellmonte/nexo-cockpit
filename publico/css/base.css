@@ -1,24 +1,356 @@
-/* Estilo mínimo da página provisória. A identidade visual do portal entra com o layout. */
+/*
+ * Base do portal: elementos e componentes que se repetem em todas as telas (botão, etiqueta,
+ * aviso, iniciais, esqueleto, rodapé). Só usa as variáveis de tokens.css.
+ * Ordem de carga: fontes.css, tokens.css, base.css e o CSS da tela.
+ */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+html {
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: var(--fonte-texto);
+  font-size: var(--texto-base);
+  line-height: var(--altura-linha-texto);
+  color: var(--cor-tinta);
+  background: var(--cor-fundo);
 }
 
-.inicio {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 2rem 1rem;
+h1,
+h2,
+h3,
+p {
+  margin: 0;
 }
 
+img,
+svg {
+  display: block;
+}
+
+code {
+  font-family: var(--fonte-codigo);
+  font-size: var(--texto-sm);
+}
+
+a {
+  color: var(--cor-acao);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Anel de foco: nunca removido sem substituto. */
+:focus-visible {
+  outline: var(--foco-espessura) solid var(--foco-cor);
+  outline-offset: var(--foco-afastamento);
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pular {
+  position: absolute;
+  left: -9999px;
+  top: var(--espaco-2);
+  z-index: var(--camada-aviso-flutuante);
+  padding: var(--espaco-2) var(--espaco-4);
+  border-radius: var(--raio-campo);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-flutuante);
+  color: var(--cor-acao);
+  font-weight: var(--peso-semibold);
+}
+
+.pular:focus {
+  left: var(--espaco-4);
+}
+
+/* Ícones do sprite local */
+.icone {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.icone-pequeno {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.girando {
+  animation: girar 1s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Botões */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+  min-height: var(--alvo-toque);
+  padding: 0 var(--espaco-4);
+  border: 1px solid transparent;
+  border-radius: var(--raio-campo);
+  font: inherit;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-semibold);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duracao-rapida) var(--curva-padrao);
+}
+
+.botao-primario {
+  background: var(--cor-acao);
+  color: var(--cor-acao-texto);
+}
+
+.botao-primario:hover {
+  background: var(--cor-acao-hover);
+}
+
+.botao-primario:active {
+  background: var(--cor-acao-ativa);
+}
+
+.botao-secundario {
+  background: var(--cor-superficie);
+  color: var(--cor-acao);
+  border-color: var(--cor-borda-campo);
+}
+
+.botao-secundario:hover {
+  background: var(--cor-fundo);
+}
+
+.botao-secundario:active {
+  border: 2px solid var(--cor-acao);
+  padding: 0 calc(var(--espaco-4) - 1px);
+}
+
+.botao[aria-disabled="true"],
+.botao:disabled {
+  background: var(--cor-desabilitado-fundo);
+  color: var(--cor-desabilitado-texto);
+  border-color: transparent;
+  cursor: not-allowed;
+}
+
+.botao-icone {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--alvo-toque);
+  height: var(--alvo-toque);
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-campo);
+  background: transparent;
+  color: var(--cor-tinta-secundaria);
+  cursor: pointer;
+}
+
+.botao-icone:hover {
+  background: var(--cor-fundo);
+}
+
+.botao-icone .icone {
+  width: 24px;
+  height: 24px;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-5);
+}
+
+.acao-form {
+  display: contents;
+}
+
+/* Etiqueta de status: pílula com ícone e texto, nunca só cor. */
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  min-height: 24px;
+  padding: 0 var(--espaco-2);
+  border-radius: var(--raio-pilula);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-semibold);
+  line-height: 1.2;
+}
+
+.etiqueta-info {
+  background: var(--cor-info-fundo);
+  color: var(--cor-info);
+}
+
+.etiqueta-sucesso {
+  background: var(--cor-sucesso-fundo);
+  color: var(--cor-sucesso);
+}
+
+.etiqueta-atencao {
+  background: var(--cor-atencao-fundo);
+  color: var(--cor-atencao-texto);
+}
+
+.etiqueta-atencao .icone-pequeno {
+  color: var(--cor-atencao);
+}
+
+.etiqueta-erro {
+  background: var(--cor-erro-fundo);
+  color: var(--cor-erro);
+}
+
+.etiqueta-neutra {
+  background: var(--cor-neutro-fundo);
+  color: var(--cor-tinta-secundaria);
+}
+
+.etiqueta-esqueleto {
+  width: 11rem;
+}
+
+/* Aviso em caixa: atenção, informação e erro, sempre com ícone e texto. */
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3);
+  border: 1px solid transparent;
+  border-radius: var(--raio-bloco);
+  font-size: var(--texto-sm);
+  line-height: 1.45;
+}
+
+.aviso .icone-pequeno {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+.aviso-atencao {
+  background: var(--cor-atencao-fundo);
+  border-color: var(--cor-atencao);
+  color: var(--cor-atencao-texto);
+}
+
+.aviso-atencao .icone-pequeno {
+  color: var(--cor-atencao);
+}
+
+.aviso-info {
+  background: var(--cor-info-fundo);
+  color: var(--cor-tinta);
+}
+
+.aviso-info .icone-pequeno {
+  color: var(--cor-info);
+}
+
+.aviso-erro {
+  background: var(--cor-erro-fundo);
+  color: var(--cor-erro);
+}
+
+/* Iniciais do usuário num círculo */
+.iniciais {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--cor-tinta-marca);
+  color: var(--cor-acao-texto);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-semibold);
+  line-height: 1;
+}
+
+/* Esqueleto de carregamento, com o mesmo tamanho do conteúdo final */
+.esqueleto,
+.etiqueta-esqueleto {
+  background: linear-gradient(90deg, var(--cor-esqueleto) 0%, var(--cor-esqueleto-brilho) 50%, var(--cor-esqueleto) 100%);
+  background-size: 200% 100%;
+  animation: brilho 1.6s ease-in-out infinite;
+}
+
+@keyframes brilho {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto,
+  .etiqueta-esqueleto {
+    animation: none;
+    background: var(--cor-esqueleto);
+  }
+
+  .girando {
+    animation: none;
+  }
+}
+
+/* Rodapé */
 .rodape {
-  padding: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--altura-rodape);
+  padding: var(--espaco-2) var(--espaco-4);
+  border-top: 1px solid var(--cor-borda);
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-semibold);
   text-align: center;
-  font-size: 0.875rem;
 }

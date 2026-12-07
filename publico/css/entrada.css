@@ -1,0 +1,183 @@
+/*
+ * Entrada (docs/design.md, seção 5.1): cartão branco centralizado de até 30 rem sobre o fundo da
+ * página, igual em todas as larguras. Também veste as páginas avulsas sem sessão.
+ */
+.pagina-entrada {
+  display: flex;
+  flex-direction: column;
+}
+
+.entrada {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--espaco-4);
+}
+
+.entrada-cartao {
+  width: 100%;
+  max-width: 30rem;
+  margin: var(--espaco-4) 0;
+  padding: var(--espaco-5) var(--espaco-4);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-bloco);
+  box-shadow: var(--sombra-bloco);
+}
+
+.entrada-marca {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin-bottom: var(--espaco-4);
+  color: var(--cor-tinta-marca);
+  font-size: var(--texto-lg);
+  font-weight: var(--peso-marca);
+  line-height: 1;
+}
+
+.entrada-marca img {
+  width: 28px;
+  height: 28px;
+}
+
+.entrada-cartao > .aviso {
+  margin-bottom: var(--espaco-3);
+}
+
+.entrada-cartao h1 {
+  margin: var(--espaco-5) 0 var(--espaco-4);
+  color: var(--cor-tinta-marca);
+  font-size: var(--texto-lg);
+  font-weight: var(--peso-semibold);
+  line-height: var(--altura-linha-titulo);
+}
+
+.entrada-texto {
+  color: var(--cor-tinta-secundaria);
+}
+
+.entrada-cartao .acoes {
+  margin-top: var(--espaco-4);
+}
+
+/* Grupos por perfil */
+.grupo-perfil + .grupo-perfil {
+  margin-top: var(--espaco-5);
+}
+
+.grupo-perfil h2 {
+  font-size: var(--texto-base);
+  font-weight: var(--peso-semibold);
+  line-height: var(--altura-linha-titulo);
+}
+
+.grupo-linha {
+  margin-top: 2px;
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-xs);
+}
+
+.grupo-vazio {
+  margin-top: var(--espaco-2);
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-sm);
+}
+
+.lista-usuarios {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: var(--espaco-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada usuário é um botão de largura total e 56 px; o botão inteiro é o alvo. */
+.botao-usuario {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda-campo);
+  border-radius: var(--raio-campo);
+  background: var(--cor-superficie);
+  color: var(--cor-tinta);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duracao-rapida) var(--curva-padrao);
+}
+
+.botao-usuario:hover {
+  background: var(--cor-fundo);
+  border-color: var(--cor-tinta-secundaria);
+}
+
+.botao-usuario.esqueleto {
+  border-color: transparent;
+  cursor: default;
+}
+
+.botao-usuario[aria-disabled="true"] {
+  cursor: progress;
+}
+
+.botao-usuario-texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.botao-usuario-nome {
+  font-size: var(--texto-base);
+  font-weight: var(--peso-semibold);
+}
+
+.botao-usuario-perfil {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-xs);
+}
+
+.erro-usuario {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-1);
+  margin-top: var(--espaco-1);
+  color: var(--cor-erro);
+  font-size: var(--texto-sm);
+}
+
+.erro-usuario .icone-pequeno {
+  margin-top: 3px;
+}
+
+.entrada-cartao > .aviso-erro {
+  margin: 0 0 var(--espaco-4);
+}
+
+.entrada-estado p {
+  margin-bottom: var(--espaco-3);
+  color: var(--cor-tinta-secundaria);
+}
+
+@media (min-width: 768px) {
+  .entrada {
+    align-items: center;
+    padding: var(--espaco-6) var(--espaco-4);
+  }
+
+  .entrada-cartao {
+    padding: var(--espaco-6);
+  }
+
+  .entrada-cartao h1 {
+    font-size: var(--texto-xl);
+  }
+}

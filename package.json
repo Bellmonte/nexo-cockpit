@@ -14,6 +14,7 @@
     "carregar": "node --env-file-if-exists=.env scripts/carregar.js",
     "restaurar-demo": "node --env-file-if-exists=.env scripts/restaurar-demo.js",
     "atualizar-snapshot": "node scripts/atualizar-snapshot.js",
+    "copiar-recursos": "node scripts/copiar-recursos.js",
     "test": "node --test \"testes/**/*.test.js\""
   },
   "dependencies": {

@@ -43,4 +43,31 @@ export const MIGRACOES = [
       );
     `,
   },
+  {
+    versao: 2,
+    nome: 'sessoes-e-log-de-acesso',
+    sql: `
+      -- Sessão da entrada simulada. O cookie leva um identificador aleatório e a base guarda só o
+      -- hash dele, para que ler a base não permita assumir a sessão de ninguém.
+      CREATE TABLE sessoes (
+        id_hash    TEXT    PRIMARY KEY,
+        usuario_id INTEGER NOT NULL REFERENCES usuarios (id),
+        criada_em  TEXT    NOT NULL,
+        expira_em  TEXT    NOT NULL
+      );
+      CREATE INDEX sessoes_por_usuario ON sessoes (usuario_id);
+
+      -- Log de acesso: entrada, saída, página aberta e acesso negado. O perfil é o do momento do
+      -- evento, e nenhum endereço de rede é gravado.
+      CREATE TABLE log_acesso (
+        id         INTEGER PRIMARY KEY,
+        momento    TEXT    NOT NULL,
+        evento     TEXT    NOT NULL CHECK (evento IN ('entrada', 'saida', 'pagina', 'acesso_negado')),
+        usuario_id INTEGER REFERENCES usuarios (id),
+        perfil     TEXT,
+        rota       TEXT    NOT NULL
+      );
+      CREATE INDEX log_acesso_por_momento ON log_acesso (momento);
+    `,
+  },
 ];

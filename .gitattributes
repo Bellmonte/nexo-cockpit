@@ -2,3 +2,6 @@
 
 # O snapshot é conferido contra o manifesto e precisa chegar byte a byte igual em qualquer máquina.
 dados/** -text
+
+# Fontes são binárias e saem iguais ao arquivo da dependência.
+*.woff2 binary

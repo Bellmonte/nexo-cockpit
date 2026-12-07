@@ -1,0 +1,30 @@
+/*
+ * Fontes do portal, servidas pelo próprio portal (docs/design.md, seção 2.3).
+ * Inter e JetBrains Mono, licença SIL Open Font License 1.1; texto das licenças em /fontes/.
+ * Os arquivos são copiados das dependências por scripts/copiar-recursos.js.
+ * A fonte de reserva com métrica ajustada evita o salto de layout enquanto o Inter chega.
+ */
+@font-face {
+  font-family: "Inter";
+  src: url("/fontes/inter-var-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial");
+  size-adjust: 107.12%;
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fontes/jetbrains-mono-regular-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

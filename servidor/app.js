@@ -3,8 +3,11 @@ import path from 'node:path';
 import compression from 'compression';
 import express from 'express';
 import helmet from 'helmet';
+import { carregarSessao, protegerApi } from './middleware/acesso.js';
 import { naoEncontrado, tratarErro } from './middleware/erros.js';
+import { paginaInexistente, rotaPaginas } from './rotas/paginas.js';
 import { rotaSaude } from './rotas/saude.js';
+import { rotaSessao } from './rotas/sessao.js';
 
 // Nenhuma origem de terceiro: tudo o que o navegador carrega vem do próprio portal.
 export const DIRETIVAS_CSP = Object.freeze({
@@ -31,18 +34,26 @@ export function criarApp({ raiz, appDb, config, carga }) {
   );
   app.use(compression());
 
-  app.use('/api', rotaSaude({ appDb, config, carga }));
-  app.use('/api', naoEncontrado);
-
+  // Arquivos públicos (estilo, fonte, ícone e o script das telas abertas a todos) não dependem de
+  // sessão. O código de área restrita não mora em publico/ e sai pela rota de páginas.
   app.use(
     express.static(path.join(raiz, 'publico'), {
-      index: 'index.html',
+      index: false,
       setHeaders(res, caminho) {
         if (caminho.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
       },
     }),
   );
-  app.use(naoEncontrado);
+
+  app.use(carregarSessao({ appDb }));
+
+  app.use('/api', protegerApi({ appDb }));
+  app.use('/api', rotaSaude({ appDb, config, carga }));
+  app.use('/api', rotaSessao({ appDb }));
+  app.use('/api', naoEncontrado);
+
+  app.use(rotaPaginas({ appDb, raiz }));
+  app.use(paginaInexistente);
   app.use(tratarErro);
   return app;
 }
