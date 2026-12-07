@@ -23,9 +23,13 @@ function inserirDemo(db) {
   for (const u of USUARIOS_DEMO) inserir.run(u.id, u.nome, u.perfil, agora, agora);
 }
 
+// Contagem e inserção na mesma transação: duas subidas ao mesmo tempo sobre um banco novo não
+// tentam semear duas vezes.
 export function semearSeVazio(db) {
-  const { total } = db.prepare('SELECT count(*) AS total FROM usuarios').get();
-  if (total === 0) inserirDemo(db);
+  emTransacao(db, () => {
+    const { total } = db.prepare('SELECT count(*) AS total FROM usuarios').get();
+    if (total === 0) inserirDemo(db);
+  });
 }
 
 // Volta os usuários ao estado de fábrica. Quem chama decide a transação.

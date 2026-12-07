@@ -61,10 +61,12 @@ function migrar(db) {
 export function abrirAppDb(caminhoAbsoluto) {
   fs.mkdirSync(path.dirname(caminhoAbsoluto), { recursive: true });
   const db = new DatabaseSync(caminhoAbsoluto);
+  // A espera vem antes de tudo: trocar para WAL num banco novo pede trava exclusiva, e sem a espera
+  // uma segunda subida simultânea recebe "database is locked" na hora.
+  db.exec('PRAGMA busy_timeout = 5000');
   db.exec('PRAGMA journal_mode = WAL');
   db.exec('PRAGMA synchronous = NORMAL');
   db.exec('PRAGMA foreign_keys = ON');
-  db.exec('PRAGMA busy_timeout = 5000');
   migrar(db);
   semearSeVazio(db);
   return db;
