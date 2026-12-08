@@ -23,7 +23,15 @@ export const TELAS = Object.freeze([
     classicos: ['/js/vendor/chart.umd.min.js'],
     estilos: ['/css/tabela.css', '/css/painel.css'],
   },
-  { rota: '/agente', arquivo: 'agente.html', titulo: 'Agente', area: 'agente', menu: 'agente', scripts: [] },
+  {
+    rota: '/agente',
+    arquivo: 'agente.html',
+    titulo: 'Agente',
+    area: 'agente',
+    menu: 'agente',
+    scripts: ['/js/paginas/agente.js'],
+    estilos: ['/css/tabela.css', '/css/agente.css'],
+  },
   {
     rota: '/notificacoes',
     arquivo: 'notificacoes.html',

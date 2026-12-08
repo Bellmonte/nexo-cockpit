@@ -62,10 +62,13 @@ export async function executarSql(leitor, sql, { tempoMs = LIMITE_SQL.tempoMs } 
     try {
       const leitura = await preparada.streamAndReadUntil(LIMITE_SQL.lidas);
       const colunas = leitura.columnNames();
+      // O tipo de cada coluna vai junto, para a tela formatar data, número e dinheiro em pt-BR.
+      const tipos = leitura.columnTypes().map((t) => String(t));
       const todas = leitura.getRowsJson();
       const lidas = Math.min(todas.length, LIMITE_SQL.lidas);
       return {
         colunas,
+        tipos,
         linhas: todas.slice(0, LIMITE_SQL.exibidas),
         truncado: lidas > LIMITE_SQL.exibidas,
         dataCorte: base.data_corte,

@@ -1,7 +1,7 @@
-// Feedbacks das respostas do agente (RF-31 e RF-37). A gravação do voto entra com a interface do
-// agente (bloco 8); aqui fica a leitura da administração e a limpeza da restauração.
+// Feedbacks das respostas do agente (RF-31 e RF-37): o voto da tela do agente, a leitura da
+// administração e a limpeza da restauração.
 //
-// Para o bloco 8: pergunta, resposta, SQL e modelo vêm do registro que o servidor guarda da
+// Regra do voto: pergunta, resposta, SQL e modelo vêm do registro que o servidor guarda da
 // resposta, buscado por sessão e resposta_id, nunca do corpo do pedido. Trocar o voto é UPSERT em
 // (usuario_id, resposta_id) que atualiza só voto e momento. Desfazer o primeiro voto apaga a linha.
 import { ajustarAoTotal } from './paginacao.js';
@@ -60,6 +60,34 @@ export function consultarFeedbacks(db, filtros, paginacao) {
       modelo: l.modelo,
     }));
   return { total, uteis: Number(resumo.uteis), naoUteis: Number(resumo.nao_uteis), limite, deslocamento, itens };
+}
+
+// Grava ou troca o voto. A primeira vez cria a linha com o retrato da resposta; as seguintes mudam só
+// voto e momento, pela restrição única de (usuario_id, resposta_id).
+export function registrarVoto(db, { respostaId, usuario, voto, registro, momento = new Date().toISOString() }) {
+  db.prepare(
+    `INSERT INTO feedbacks (resposta_id, usuario_id, perfil, voto, pergunta, resposta, sql, modelo, momento)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT (usuario_id, resposta_id) DO UPDATE SET voto = excluded.voto, momento = excluded.momento`,
+  ).run(respostaId, usuario.id, usuario.perfil, voto, registro.pergunta, registro.resposta, registro.sql ?? null, registro.modelo ?? null, momento);
+  return votoDe(db, usuario.id, respostaId);
+}
+
+// Desfazer o primeiro voto apaga a linha.
+export function apagarVoto(db, usuarioId, respostaId) {
+  return db.prepare('DELETE FROM feedbacks WHERE usuario_id = ? AND resposta_id = ?').run(usuarioId, respostaId).changes > 0;
+}
+
+export function votoDe(db, usuarioId, respostaId) {
+  return db.prepare('SELECT voto FROM feedbacks WHERE usuario_id = ? AND resposta_id = ?').get(usuarioId, respostaId)?.voto ?? null;
+}
+
+// Votos de uma pessoa para uma lista de respostas, numa consulta só.
+export function votosDe(db, usuarioId, respostaIds) {
+  if (!respostaIds.length) return new Map();
+  const marcas = respostaIds.map(() => '?').join(', ');
+  const linhas = db.prepare(`SELECT resposta_id, voto FROM feedbacks WHERE usuario_id = ? AND resposta_id IN (${marcas})`).all(usuarioId, ...respostaIds);
+  return new Map(linhas.map((l) => [l.resposta_id, l.voto]));
 }
 
 // Usado pela restauração da demonstração. Quem chama decide a transação.

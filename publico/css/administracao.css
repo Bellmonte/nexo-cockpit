@@ -155,35 +155,7 @@
   }
 }
 
-/* Diálogo de usuário */
-.dialogo {
-  width: min(32rem, calc(100vw - 2 * var(--espaco-4)));
-  max-height: calc(100vh - 2 * var(--espaco-4));
-  padding: 0;
-  border: 0;
-  border-radius: var(--raio-bloco);
-  background: var(--cor-superficie);
-  box-shadow: var(--sombra-flutuante);
-  color: var(--cor-tinta);
-}
-
-.dialogo::backdrop {
-  background: var(--cor-sobreposicao);
-}
-
-.dialogo-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espaco-4);
-  padding: var(--espaco-5);
-}
-
-.dialogo-titulo {
-  color: var(--cor-tinta-marca);
-  font-size: var(--texto-lg);
-  line-height: var(--altura-linha-titulo);
-}
-
+/* Diálogo de usuário: a caixa do diálogo está em moldura.css, comum ao agente. */
 .opcoes-perfil {
   display: flex;
   flex-direction: column;
@@ -234,12 +206,6 @@
 
 .opcao-texto span {
   color: var(--cor-tinta-secundaria);
-}
-
-.dialogo-botoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espaco-3);
 }
 
 /* Log de acesso. No celular ficam Data e hora, Usuário, Evento com a rota embaixo, e o detalhe. */

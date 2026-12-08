@@ -14,7 +14,7 @@ const PERFIS_COM_MONITORAMENTO = new Set(['analista', 'administrador']);
 
 // Etiqueta e faixa de cada situação da base (docs/design.md, seção 3.4). A situação vem pronta do
 // servidor, que decide pelas mesmas regras do monitoramento.
-function descrever(saude) {
+export function descrever(saude) {
   const data = formatarData(saude?.base?.dataCorte);
   switch (saude?.situacao) {
     case 'atualizando':
@@ -56,7 +56,7 @@ function linhaDeOrigem(saude) {
   return saude?.cargaEmAndamento ? 'A primeira carga está em andamento.' : 'Nenhuma carga válida até agora.';
 }
 
-function etiqueta({ tipo, icone: nomeIcone, girando, texto }) {
+export function etiqueta({ tipo, icone: nomeIcone, girando, texto }) {
   return el('span', { classe: `etiqueta etiqueta-${tipo}` }, icone(nomeIcone, girando ? 'icone-pequeno girando' : 'icone-pequeno'), texto);
 }
 

@@ -1,8 +1,69 @@
-    <div class="titulo-pagina">
-      <h1>Agente</h1>
-      <p class="pergunta">Pergunte sobre as vendas em linguagem natural.</p>
+    <div class="agente" id="agente" data-estado="carregando">
+      <div class="agente-topo titulo-pagina">
+        <div class="agente-titulo-linha">
+          <h1>Agente</h1>
+          <button class="botao botao-secundario" type="button" id="nova-conversa" hidden>Nova conversa</button>
+        </div>
+        <p class="pergunta agente-contexto" id="agente-contexto"><span class="esqueleto agente-contexto-esqueleto" aria-hidden="true"></span><span class="so-leitor">Carregando o estado do agente</span></p>
+      </div>
+
+      <section class="bloco agente-sem-chave" id="agente-sem-chave" aria-labelledby="sem-chave-titulo" hidden>
+        <h2 id="sem-chave-titulo">O agente ainda não foi configurado</h2>
+        <p>O resto do portal funciona normalmente. Para ligar o agente:</p>
+        <ol>
+          <li>copie <code>.env.example</code> para <code>.env</code>;</li>
+          <li>preencha <code>LLM_BASE_URL</code>, <code>LLM_MODELO</code> e <code>LLM_CHAVE</code>;</li>
+          <li>reinicie o portal com <code>npm start</code>.</li>
+        </ol>
+        <p>A chave fica só no servidor e nunca chega ao navegador.</p>
+      </section>
+
+      <div class="faixa-erro" id="agente-erro" hidden>
+        <div class="aviso aviso-erro"><svg class="icone-pequeno" aria-hidden="true" focusable="false"><use href="/img/icones.svg#erro"></use></svg><p>Não foi possível carregar o agente.</p><button class="botao botao-secundario" type="button" id="agente-tentar">Tentar de novo</button></div>
+      </div>
+
+      <div class="agente-conversa" id="agente-conversa" tabindex="-1" hidden>
+        <div class="conversa-coluna">
+          <section class="conversa-inicio" id="conversa-inicio" aria-labelledby="inicio-titulo" hidden>
+            <h2 class="so-leitor" id="inicio-titulo">Começo da conversa</h2>
+            <p>Pergunte sobre receita, margem, vendedores, regiões, produtos e sobre a atualização da base. As respostas mostram a consulta usada.</p>
+            <ul class="exemplos">
+              <li><button class="botao botao-secundario" type="button" data-exemplo>Qual foi a receita líquida total?</button></li>
+              <li><button class="botao botao-secundario" type="button" data-exemplo>Qual vendedor teve a maior margem no último mês?</button></li>
+              <li><button class="botao botao-secundario" type="button" data-exemplo>Como a receita do Sul evoluiu nos últimos 6 meses?</button></li>
+              <li><button class="botao botao-secundario" type="button" data-exemplo>A base está atualizada?</button></li>
+            </ul>
+          </section>
+          <ol class="mensagens" id="mensagens" aria-label="Conversa com o agente"></ol>
+        </div>
+      </div>
+
+      <p class="so-leitor" id="agente-anuncio" role="status" aria-live="polite"></p>
+
+      <div class="agente-caixa" id="agente-caixa" hidden>
+        <button class="botao botao-secundario ir-ao-fim" type="button" id="ir-ao-fim" hidden>Ir para a resposta mais recente</button>
+        <form class="caixa-pergunta" id="form-pergunta" novalidate>
+          <label class="so-leitor" for="pergunta">Pergunta sobre os dados</label>
+          <div class="caixa-linha">
+            <textarea id="pergunta" name="pergunta" rows="1" maxlength="1000" placeholder="Pergunte sobre receita, margem, vendedores…" aria-describedby="caixa-dica caixa-contador" disabled></textarea>
+            <button class="botao botao-primario" type="submit" id="enviar" aria-disabled="true"><svg class="icone-pequeno" aria-hidden="true" focusable="false"><use href="/img/icones.svg#enviar"></use></svg><span>Enviar</span></button>
+          </div>
+          <div class="caixa-rodape">
+            <p class="caixa-dica" id="caixa-dica">Enter envia · Shift + Enter quebra linha</p>
+            <p class="caixa-contador" id="caixa-contador" aria-live="polite"></p>
+          </div>
+        </form>
+        <p class="agente-aviso">Dados fictícios · respostas geradas por IA podem errar; confira a consulta SQL.</p>
+      </div>
+
+      <dialog class="dialogo" id="dialogo-nova" aria-labelledby="dialogo-nova-titulo">
+        <form class="dialogo-form" method="dialog">
+          <h2 class="dialogo-titulo" id="dialogo-nova-titulo">Começar uma conversa nova?</h2>
+          <p>A conversa atual será apagada.</p>
+          <div class="dialogo-botoes">
+            <button class="botao botao-primario" type="button" id="dialogo-nova-confirmar">Apagar e começar</button>
+            <button class="botao botao-secundario" type="submit" value="cancelar">Cancelar</button>
+          </div>
+        </form>
+      </dialog>
     </div>
-    <section class="bloco estado-vazio" aria-labelledby="estado-vazio-titulo">
-      <h2 id="estado-vazio-titulo">Agente em construção</h2>
-      <p>A conversa com o agente sobre os dados entra numa próxima versão do portal.</p>
-    </section>

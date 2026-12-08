@@ -712,6 +712,14 @@ fica só no servidor e nunca chega ao navegador." Nenhum valor de variável apar
 | Offline ou demonstração | etiqueta na linha de contexto |
 | Conteúdo | a conversa |
 
+**Decisões tomadas na implementação (07-12-2026).** "Reenviar pergunta" refaz a resposta no mesmo
+bloco, sem duplicar a pergunta na conversa. Tocar de novo no voto já marcado retira o voto. Resposta
+interrompida ou com erro fica visível, mas não entra no histórico que o agente recebe e não pode ser
+avaliada. Abaixo de cada resposta, quando a data de corte é conhecida, uma linha discreta repete "Base com data de corte"
+e a data. A caixa de pergunta fica somente leitura enquanto uma resposta chega, e uma segunda pergunta
+na mesma sessão, aberta em outra aba, recebe "Já há uma pergunta em andamento nesta sessão, talvez em
+outra aba. Espere ela terminar e reenvie.", com "Reenviar pergunta".
+
 **Por largura.** No celular, a coluna ocupa a largura toda com 16 px de margem, os exemplos ficam um
 por linha e a área da conversa usa `100dvh` para acompanhar o teclado virtual. Da TV ao tablet, muda
 só a margem lateral.

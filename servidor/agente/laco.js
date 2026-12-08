@@ -60,9 +60,9 @@ export async function executarAgente({ provedor, ferramentas, sistema, historico
       if (chamada.nome === 'consultar_base') {
         if (r.sql) aoEvento('sql', { sql: r.sql });
         if (r.ok) {
-          const { colunas, linhas, truncado } = r.consulta;
-          consultas.push({ sql: r.sql, colunas, linhas, truncado });
-          aoEvento('resultado', { colunas, linhas, truncado });
+          const { colunas, tipos, linhas, truncado } = r.consulta;
+          consultas.push({ sql: r.sql, colunas, tipos, linhas, truncado });
+          aoEvento('resultado', { colunas, tipos, linhas, truncado });
         } else {
           aoEvento('resultado', { erro: r.paraModelo.erro });
         }

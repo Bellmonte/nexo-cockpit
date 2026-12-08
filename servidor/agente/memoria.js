@@ -54,10 +54,21 @@ export function criarMemoriaDoAgente({ limites = LIMITES_DA_MEMORIA, agora = () 
         { role: 'assistant', content: t.resposta },
       ]);
     },
-    guardar(identificador, { pergunta, resposta, sql, modelo }) {
+    // consultas e dataCorte servem para remontar a conversa ao recarregar a página; o voto usa só
+    // pergunta, resposta, sql e modelo.
+    guardar(identificador, { pergunta, resposta, sql, modelo, consultas = [], dataCorte = null }) {
       const c = conversa(identificador);
       const id = randomUUID();
-      const registro = Object.freeze({ id, pergunta, resposta, sql: sql ?? null, modelo, momento: new Date(agora()).toISOString() });
+      const registro = Object.freeze({
+        id,
+        pergunta,
+        resposta,
+        sql: sql ?? null,
+        modelo,
+        consultas,
+        dataCorte,
+        momento: new Date(agora()).toISOString(),
+      });
       c.respostas.set(id, registro);
       while (c.respostas.size > limites.respostas) c.respostas.delete(c.respostas.keys().next().value);
       const textoCurto = resposta.length > limites.caracteresPorResposta ? `${resposta.slice(0, limites.caracteresPorResposta)} [resposta cortada]` : resposta;
@@ -67,7 +78,21 @@ export function criarMemoriaDoAgente({ limites = LIMITES_DA_MEMORIA, agora = () 
     },
     // Para o voto: a resposta só é encontrada na mesma sessão que a gerou.
     buscar(identificador, respostaId) {
+      if (typeof respostaId !== 'string') return null;
       return conversas.get(chaveDaSessao(identificador))?.respostas.get(respostaId) ?? null;
+    },
+    // As respostas guardadas da sessão, da mais antiga para a mais nova.
+    listar(identificador) {
+      return [...(conversas.get(chaveDaSessao(identificador))?.respostas.values() ?? [])];
+    },
+    // Nova conversa: apaga histórico e respostas da sessão. Recusa enquanto uma pergunta corre.
+    limpar(identificador) {
+      const c = conversas.get(chaveDaSessao(identificador));
+      if (!c) return true;
+      if (c.emAndamento) return false;
+      c.turnos = [];
+      c.respostas.clear();
+      return true;
     },
     tamanho: () => conversas.size,
   };

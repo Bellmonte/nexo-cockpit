@@ -622,6 +622,41 @@
   flex: 1 1 16rem;
 }
 
+/* Diálogo modal comum: usuário na administração e nova conversa no agente. */
+.dialogo {
+  width: min(32rem, calc(100vw - 2 * var(--espaco-4)));
+  max-height: calc(100vh - 2 * var(--espaco-4));
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-bloco);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-flutuante);
+  color: var(--cor-tinta);
+}
+
+.dialogo::backdrop {
+  background: var(--cor-sobreposicao);
+}
+
+.dialogo-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  padding: var(--espaco-5);
+}
+
+.dialogo-titulo {
+  color: var(--cor-tinta-marca);
+  font-size: var(--texto-lg);
+  line-height: var(--altura-linha-titulo);
+}
+
+.dialogo-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}
+
 /* Abas em forma de link e paginação (docs/design.md, seções 5.6 e 5.8), comuns a Notificações e
    Administração. */
 .abas {

@@ -10,7 +10,16 @@
 //     fim         { respostaId, modelo, resposta, consultas, dataCorte, uso }
 //     erro        { classe, mensagem, podeReenviar }
 //   e um comentário de keepalive enquanto nada acontece. Todo fluxo termina em fim ou em erro.
+//
+//   GET    /agente/conversa                as respostas guardadas na sessão, com o voto de quem pede
+//   DELETE /agente/conversa                nova conversa: apaga histórico e respostas da sessão
+//   PUT    /agente/respostas/:id/voto      { voto } grava ou troca o voto (RF-31)
+//   DELETE /agente/respostas/:id/voto      desfaz o voto
+//
+// O voto busca pergunta, resposta, SQL e modelo no registro da sessão, pelo identificador da
+// resposta. Do corpo do pedido sai só o voto.
 import express, { Router } from 'express';
+import { apagarVoto, registrarVoto, VOTOS, votosDe } from '../app-db/feedbacks.js';
 import { estadoDaBase } from '../base-analitica/estado.js';
 import { criarFerramentas } from '../agente/ferramentas.js';
 import { ErroDoAgente, executarAgente } from '../agente/laco.js';
@@ -100,7 +109,14 @@ export function rotaAgente({ appDb, config, carga, leitor, opcoes = {} }) {
         sinal: cancelamento.signal,
       });
       const ultima = r.consultas.at(-1);
-      const registro = memoria.guardar(sessao, { pergunta, resposta: r.resposta, sql: ultima?.sql ?? null, modelo: provedor.modelo });
+      const registro = memoria.guardar(sessao, {
+        pergunta,
+        resposta: r.resposta,
+        sql: ultima?.sql ?? null,
+        modelo: provedor.modelo,
+        consultas: r.consultas,
+        dataCorte: situacao.dataCorte,
+      });
       enviar('fim', {
         respostaId: registro.id,
         modelo: provedor.modelo,
@@ -124,6 +140,63 @@ export function rotaAgente({ appDb, config, carga, leitor, opcoes = {} }) {
       memoria.terminar(sessao);
       if (!res.writableEnded) res.end();
     }
+  });
+
+  rota.get('/conversa', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const registros = memoria.listar(req.acesso.identificador);
+    const votos = votosDe(appDb, req.acesso.usuario.id, registros.map((r) => r.id));
+    res.json({
+      mensagens: registros.map((r) => ({
+        respostaId: r.id,
+        pergunta: r.pergunta,
+        resposta: r.resposta,
+        modelo: r.modelo,
+        dataCorte: r.dataCorte,
+        consultas: r.consultas,
+        momento: r.momento,
+        voto: votos.get(r.id) ?? null,
+      })),
+    });
+  });
+
+  rota.delete('/conversa', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (!memoria.limpar(req.acesso.identificador)) {
+      res.status(409).json({ erro: 'Ainda há uma pergunta em andamento. Espere a resposta terminar.', codigo: 'em_andamento' });
+      return;
+    }
+    res.status(204).end();
+  });
+
+  function registroDoPedido(req, res) {
+    const registro = memoria.buscar(req.acesso.identificador, req.params.id);
+    if (!registro) {
+      res.status(404).json({ erro: 'Esta resposta não está mais na conversa e não pode ser avaliada.', codigo: 'resposta_inexistente' });
+      return null;
+    }
+    return registro;
+  }
+
+  rota.put('/respostas/:id/voto', express.json({ limit: '1kb' }), (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const voto = req.body?.voto;
+    if (!VOTOS.includes(voto)) {
+      res.status(400).json({ erro: 'Escolha útil ou não útil.', codigo: 'voto_invalido' });
+      return;
+    }
+    const registro = registroDoPedido(req, res);
+    if (!registro) return;
+    const gravado = registrarVoto(appDb, { respostaId: registro.id, usuario: req.acesso.usuario, voto, registro });
+    res.json({ respostaId: registro.id, voto: gravado });
+  });
+
+  rota.delete('/respostas/:id/voto', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const registro = registroDoPedido(req, res);
+    if (!registro) return;
+    apagarVoto(appDb, req.acesso.usuario.id, registro.id);
+    res.json({ respostaId: registro.id, voto: null });
   });
 
   return rota;

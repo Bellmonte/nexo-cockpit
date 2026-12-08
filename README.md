@@ -27,12 +27,12 @@ quando a base é atualizada, quando uma carga falha e quando a base atrasa, uma 
 pelo sino do cabeçalho e pela página de Notificações, onde dá para marcar uma ou todas como lidas e
 desfazer. A Administração, só do administrador, cria usuários, muda o perfil, desativa e reativa, mostra
 o log de acesso com filtro por evento, usuário e período, e lista os feedbacks dados às respostas do
-agente, que começam a aparecer quando o agente entrar. A página Power BI, de analista e
+agente. A página Power BI, de analista e
 administrador, documenta os dois modos de incorporar um relatório e o que cada um exige do cliente,
-sem carregar relatório nem chamar a Microsoft. O agente sobre os dados já funciona no servidor, com
-a consulta somente leitura e a resposta transmitida aos poucos; a tela dele, com a resposta, a consulta
-e o voto, entra na próxima versão, e as seções correspondentes deste README estão marcadas como em
-construção.
+sem carregar relatório nem chamar a Microsoft. O agente sobre os dados responde em linguagem natural,
+com a consulta somente leitura, a resposta transmitida aos poucos, a consulta e as linhas recolhíveis
+e o voto útil ou não útil em cada resposta. A bateria de avaliação, o custo medido e o vídeo ainda
+estão em construção, e as seções correspondentes deste README estão marcadas assim.
 
 ## Pré-requisitos
 
@@ -240,6 +240,11 @@ são copiados para `dados/snapshot/comercial/`.
   modelo, o teto de voltas, o histórico da sessão, o registro da resposta para o voto, cada classe de
   erro do provedor, o tempo esgotado antes e no meio da resposta, o keepalive, uma pergunta por vez, a
   conexão fechada no meio, o estado sem chave e a chave que nunca aparece em resposta nem em log;
+- **voto e conversa do agente**: criar, trocar e desfazer o voto, com uma linha por pessoa e resposta,
+  o retrato da resposta vindo do servidor mesmo quando o corpo tenta trocar pergunta, SQL, modelo ou
+  perfil, a recusa de voto inválido, de resposta inexistente e de resposta de outra sessão, o voto na
+  administração, a conversa remontada com consultas e voto, a nova conversa que apaga tudo, e a tela
+  do agente servida com a caixa, os exemplos e o aviso sem chave;
 - **SQL do agente**: só uma instrução `SELECT`, recusa de escrita, de comando e de arquivo externo,
   corte de 201, 200 e 30 linhas, interrupção pelo tempo limite e a ferramenta de status;
 - **painéis**: sem filtro, os totais da Visão geral batem com as somas do manifesto, com diferença
@@ -264,8 +269,18 @@ são copiados para `dados/snapshot/comercial/`.
 
 O agente responde em linguagem natural sobre a base comercial. Ele tem duas ferramentas: uma consulta
 SQL somente leitura sobre a base analítica e o status da atualização da base. A resposta é transmitida
-aos poucos, e cada etapa, a consulta executada e as linhas que ela trouxe chegam junto. A tela do
-agente ainda está em construção; o servidor já atende em `POST /api/agente/perguntar`.
+aos poucos, e cada etapa, a consulta executada e as linhas que ela trouxe chegam junto.
+
+**Na tela.** A pergunta vai pela caixa embaixo (Enter envia, Shift e Enter quebram linha) ou por um
+dos exemplos. Enquanto a resposta chega, a etapa em curso aparece no lugar do texto e o botão vira
+"Parar", que interrompe e mantém o que já chegou, marcado como resposta interrompida. Cada resposta
+leva a marca "Gerada por IA" com o modelo, a data de corte da base e, quando usou a base, a consulta
+SQL e as linhas retornadas, recolhíveis. Erro do provedor aparece dentro da resposta, com
+"Reenviar pergunta" quando reenviar pode resolver. O voto útil ou não útil é marcado na hora, pode
+ser trocado ou desfeito pelo aviso, e aparece na aba Feedbacks da administração; pergunta, resposta,
+SQL e modelo do voto saem do registro que o servidor guardou, e nunca do pedido. A conversa volta ao
+recarregar a página, dura a sessão e some com "Nova conversa". Respostas interrompidas e com erro não
+ficam no histórico.
 
 **Configuração.** O agente fala com qualquer provedor que aceite a API de chat no formato da OpenAI,
 pelo SDK oficial `openai`, e nada no código fixa provedor nem modelo. As três variáveis abaixo vão no

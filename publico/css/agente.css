@@ -1,0 +1,417 @@
+/*
+ * Agente (docs/design.md, seção 5.7): a tela ocupa a altura da janela abaixo do cabeçalho, a conversa
+ * rola no meio e a caixa de pergunta fica presa embaixo. Coluna de até 50 rem, centralizada.
+ */
+
+.agente {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  height: calc(100dvh - var(--altura-cabecalho) - var(--altura-faixa-aviso) - var(--altura-rodape) - 2 * var(--espaco-4));
+  min-height: 24rem;
+}
+
+.agente-titulo-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.agente-contexto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: 24px;
+}
+
+.agente-contexto code {
+  font-size: var(--texto-sm);
+}
+
+.agente-contexto-esqueleto {
+  display: inline-block;
+  width: 18rem;
+  max-width: 100%;
+  height: 1em;
+  border-radius: var(--raio-campo);
+}
+
+.agente-sem-chave {
+  max-width: var(--largura-leitura);
+  padding: var(--espaco-5);
+}
+
+.agente-sem-chave h2 {
+  margin-bottom: var(--espaco-2);
+  color: var(--cor-tinta-marca);
+  font-size: var(--texto-base);
+  font-weight: var(--peso-semibold);
+}
+
+.agente-sem-chave ol {
+  margin: var(--espaco-2) 0 var(--espaco-3);
+  padding-left: var(--espaco-5);
+  line-height: 1.6;
+}
+
+/* Conversa */
+.agente-conversa {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.agente-conversa:focus {
+  outline: none;
+}
+
+.conversa-coluna {
+  max-width: var(--largura-conversa);
+  margin: 0 auto;
+  padding-bottom: var(--espaco-3);
+}
+
+.conversa-inicio {
+  padding: var(--espaco-4) 0;
+  color: var(--cor-tinta-secundaria);
+}
+
+.exemplos {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: var(--espaco-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exemplos .botao {
+  width: 100%;
+  justify-content: flex-start;
+  white-space: normal;
+  text-align: left;
+  padding-top: var(--espaco-2);
+  padding-bottom: var(--espaco-2);
+}
+
+.mensagens {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mensagem-pergunta {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.balao {
+  max-width: 80%;
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: var(--raio-bloco);
+  background: var(--cor-acao-fundo);
+  color: var(--cor-tinta);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.mensagem-resposta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.resposta-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: var(--texto-sm);
+}
+
+.resposta-cabeca strong {
+  font-weight: var(--peso-semibold);
+}
+
+.resposta-etapa {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-sm);
+}
+
+.resposta-etapa .icone-pequeno {
+  width: 16px;
+  height: 16px;
+}
+
+.resposta-texto {
+  font-size: var(--texto-base);
+  line-height: var(--altura-linha-texto);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.resposta-interrompida {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  color: var(--cor-atencao-texto);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-semibold);
+}
+
+.resposta-interrompida .icone-pequeno {
+  color: var(--cor-atencao);
+}
+
+.resposta-erro {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.resposta-erro p {
+  flex: 1 1 16rem;
+}
+
+.resposta-corte {
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-xs);
+}
+
+/* Detalhes recolhíveis: consulta e linhas */
+.resposta-detalhes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.detalhe summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  color: var(--cor-acao);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-semibold);
+  cursor: pointer;
+}
+
+.sql-bloco {
+  position: relative;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-bloco);
+  background: var(--cor-fundo);
+}
+
+.sql {
+  margin: 0;
+  padding: var(--espaco-3);
+  padding-right: 8.5rem;
+  font-family: var(--fonte-codigo);
+  font-size: var(--texto-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sql code {
+  font-size: inherit;
+}
+
+.copiar-sql {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--alvo-toque);
+  padding: 0 var(--espaco-3);
+  border: 0;
+  border-radius: var(--raio-campo);
+  background: transparent;
+  color: var(--cor-acao);
+  font: inherit;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-semibold);
+  cursor: pointer;
+}
+
+.copiar-sql:hover {
+  background: var(--cor-superficie);
+}
+
+.linhas-aviso {
+  margin-bottom: var(--espaco-2);
+}
+
+.linhas-rolagem {
+  max-height: 20rem;
+  overflow: auto;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-bloco);
+  background: var(--cor-superficie);
+}
+
+.linhas-rolagem .tabela {
+  width: max-content;
+  min-width: 100%;
+}
+
+.linhas-rolagem .tabela th,
+.linhas-rolagem .tabela td {
+  white-space: nowrap;
+}
+
+.linhas-vazias {
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-sm);
+}
+
+/* Avaliação */
+.avaliacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+  font-size: var(--texto-sm);
+  color: var(--cor-tinta-secundaria);
+}
+
+.avaliacao-botoes {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+.botao-voto {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: var(--alvo-toque);
+  padding: 0 var(--espaco-3);
+  border: 1px solid var(--cor-borda-campo);
+  border-radius: var(--raio-campo);
+  background: var(--cor-superficie);
+  color: var(--cor-acao);
+  font: inherit;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-semibold);
+  cursor: pointer;
+}
+
+.botao-voto:hover {
+  background: var(--cor-fundo);
+}
+
+.botao-voto[aria-pressed="true"] {
+  padding: 0 calc(var(--espaco-3) - 1px);
+  border: 2px solid var(--cor-acao);
+  background: var(--cor-acao-fundo);
+}
+
+.botao-voto[aria-pressed="true"] .icone-pequeno {
+  fill: currentColor;
+}
+
+/* Caixa de pergunta */
+.agente-caixa {
+  position: relative;
+  width: 100%;
+  max-width: var(--largura-conversa);
+  margin: 0 auto;
+}
+
+.ir-ao-fim {
+  position: absolute;
+  bottom: calc(100% + var(--espaco-2));
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: var(--sombra-flutuante);
+}
+
+.caixa-linha {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--espaco-2);
+}
+
+.caixa-linha textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--alvo-toque);
+  padding: 10px var(--espaco-3);
+  border: 1px solid var(--cor-borda-campo);
+  border-radius: var(--raio-campo);
+  background: var(--cor-superficie);
+  color: var(--cor-tinta);
+  font: inherit;
+  font-size: var(--texto-base);
+  line-height: 1.4;
+  resize: none;
+}
+
+/* O texto de exemplo fica numa linha só, cortado com reticências, em vez de quebrar e ser cortado. */
+.caixa-linha textarea::placeholder {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.caixa-linha textarea:hover {
+  border-color: var(--cor-tinta-secundaria);
+}
+
+.caixa-linha textarea[readonly] {
+  background: var(--cor-fundo);
+}
+
+.caixa-rodape {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  min-height: 1.25rem;
+  margin-top: var(--espaco-1);
+  color: var(--cor-tinta-secundaria);
+  font-size: var(--texto-xs);
+}
+
+.caixa-dica {
+  display: none;
+}
+
+.caixa-contador {
+  margin-left: auto;
+}
+
+.agente-aviso {
+  margin-top: var(--espaco-1);
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-xs);
+  text-align: center;
+}
+
+@media (max-width: 767.98px) {
+  .sql {
+    padding-top: calc(var(--alvo-toque) + var(--espaco-1));
+    padding-right: var(--espaco-3);
+  }
+}
+
+@media (min-width: 768px) {
+  .agente {
+    height: calc(100dvh - var(--altura-cabecalho-largo) - var(--altura-rodape) - 2 * var(--espaco-5));
+  }
+
+  .caixa-dica {
+    display: block;
+  }
+
+  .exemplos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
