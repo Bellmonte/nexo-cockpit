@@ -1,5 +1,6 @@
 // Subida do portal: fixa o diretório de trabalho na raiz do projeto, abre a base da aplicação,
 // começa a ouvir e liga o agendador da carga, que roda em segundo plano.
+import './ajuste-pool.js';
 import { RAIZ_PROJETO } from './caminhos.js';
 import { lerConfig } from './config.js';
 import { criarApp } from './app.js';

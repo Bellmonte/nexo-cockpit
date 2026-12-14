@@ -12,7 +12,28 @@ export const LIMITE_SQL = Object.freeze({
   aoModelo: 30,
   tempoMs: 10_000,
   caracteres: 4000,
+  // Consultas do agente rodando ao mesmo tempo no processo. As demais esperam a vez, para que perguntas
+  // simultâneas nunca tomem o pool de threads dos painéis (docs/estresse.md, D1).
+  simultaneas: 2,
 });
+
+// Fila simples: no máximo LIMITE_SQL.simultaneas consultas do agente ao mesmo tempo.
+let emExecucao = 0;
+const aguardando = [];
+async function comVaga(tarefa) {
+  if (emExecucao >= LIMITE_SQL.simultaneas) await new Promise((ok) => aguardando.push(ok));
+  emExecucao += 1;
+  try {
+    return await tarefa();
+  } finally {
+    emExecucao -= 1;
+    aguardando.shift()?.();
+  }
+}
+
+export function consultasDoAgenteEmExecucao() {
+  return { emExecucao, aguardando: aguardando.length };
+}
 
 export class RecusaDeSql extends Error {
   constructor(codigo, mensagem) {
@@ -48,7 +69,7 @@ export async function executarSql(leitor, sql, { tempoMs = LIMITE_SQL.tempoMs } 
   if (!texto) throw recusar('vazia');
   if (texto.length > LIMITE_SQL.caracteres) throw recusar('longa');
 
-  const resultado = await leitor.consultar(async (conexao, base) => {
+  const resultado = await comVaga(() => leitor.consultar(async (conexao, base) => {
     const extraidas = await conexao.extractStatements(texto);
     if (extraidas.count !== 1) throw recusar(extraidas.count === 0 ? 'vazia' : 'varias');
     const preparada = await extraidas.prepare(0);
@@ -79,7 +100,7 @@ export async function executarSql(leitor, sql, { tempoMs = LIMITE_SQL.tempoMs } 
     } finally {
       clearTimeout(relogio);
     }
-  });
+  }));
   if (resultado === null) throw recusar('sem_base');
   return resultado;
 }

@@ -137,3 +137,22 @@ test('sem base carregada, a consulta diz isso', async () => {
     await limparRaiz(outraRaiz);
   }
 });
+
+test('no máximo duas consultas do agente rodam ao mesmo tempo, e as demais esperam a vez', async () => {
+  // docs/estresse.md, D1: consultas simultâneas tomavam o pool de threads e paravam os painéis.
+  let agora = 0;
+  let pico = 0;
+  const leitorLento = {
+    async consultar() {
+      agora += 1;
+      pico = Math.max(pico, agora);
+      await new Promise((ok) => setTimeout(ok, 25));
+      agora -= 1;
+      return { colunas: ['um'], tipos: ['INTEGER'], linhas: [{ um: 1 }], truncado: false, dataCorte: '2026-10-31' };
+    },
+  };
+  const resultados = await Promise.all(Array.from({ length: 6 }, () => executarSql(leitorLento, 'SELECT 1 AS um')));
+  assert.equal(resultados.length, 6);
+  assert.equal(pico, LIMITE_SQL.simultaneas);
+  assert.equal(LIMITE_SQL.simultaneas, 2);
+});
