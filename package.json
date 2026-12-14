@@ -16,6 +16,8 @@
     "atualizar-snapshot": "node scripts/atualizar-snapshot.js",
     "copiar-recursos": "node scripts/copiar-recursos.js",
     "medir": "node scripts/medir-telas.js",
+    "estresse": "node scripts/estresse.js",
+    "bateria": "node --env-file-if-exists=.env scripts/bateria.js",
     "test": "node --test \"testes/**/*.test.js\""
   },
   "dependencies": {
