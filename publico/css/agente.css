@@ -370,6 +370,31 @@
   background: var(--cor-fundo);
 }
 
+/* Botão de ditado: quadrado, do tamanho do alvo de toque. Ouvindo, ganha a cor de erro, que lê como
+   "gravando", e um pulso discreto que some com movimento reduzido. */
+.botao-voz {
+  flex: none;
+  width: var(--alvo-toque);
+  min-width: var(--alvo-toque);
+  padding: 0;
+  justify-content: center;
+}
+
+.botao-voz.ouvindo {
+  background: var(--cor-erro-fundo);
+  color: var(--cor-erro);
+  border-color: var(--cor-erro);
+  animation: voz-pulso 1.4s ease-in-out infinite;
+}
+
+@keyframes voz-pulso {
+  50% { box-shadow: 0 0 0 4px var(--cor-erro-fundo); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botao-voz.ouvindo { animation: none; }
+}
+
 .caixa-rodape {
   display: flex;
   justify-content: space-between;

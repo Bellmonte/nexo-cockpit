@@ -54,6 +54,7 @@ export const ICONES = Object.freeze({
   enviar: 'send',
   parar: 'circle-stop',
   atualizar: 'refresh-cw',
+  microfone: 'mic',
 });
 
 export const CAMINHO_SPRITE = 'publico/img/icones.svg';

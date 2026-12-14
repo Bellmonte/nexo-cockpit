@@ -724,6 +724,15 @@ outra aba. Espere ela terminar e reenvie.", com "Reenviar pergunta".
 por linha e a área da conversa usa `100dvh` para acompanhar o teclado virtual. Da TV ao tablet, muda
 só a margem lateral.
 
+**Ditado por voz (14-12-2026).** Botão quadrado de microfone entre a caixa e "Enviar", secundário, com
+`aria-pressed` e rótulo "Ditar a pergunta". Só aparece quando o navegador tem reconhecimento de fala
+(Chrome e Edge). Tocado, passa a "Parar o ditado", ganha a cor de erro com um pulso discreto (sem pulso
+com movimento reduzido) e a dica da caixa vira "Ouvindo… fale a pergunta. Esc ou o microfone param.".
+O texto entra na caixa enquanto a pessoa fala, somado ao que já estava escrito, e nunca é enviado
+sozinho: a revisão é da pessoa. Ao terminar, o foco volta para a caixa e o leitor de tela ouve
+"Pergunta ditada. Revise e envie.". Erro de microfone, de rede ou de silêncio vira aviso em português.
+Durante uma resposta o botão fica desabilitado, e enviar com o ditado aberto descarta o resto da fala.
+
 ### 5.8 Administração
 
 **Tarefa:** gerir quem entra, ler o log de acesso e ler o que os usuários acharam do agente.

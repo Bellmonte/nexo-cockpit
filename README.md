@@ -313,6 +313,13 @@ sessão: o histórico recente volta ao modelo a cada pergunta, e cada resposta g
 dado pelo servidor e fica guardada em memória, com pergunta, resposta, consulta e modelo, até a
 sessão acabar ou o servidor reiniciar.
 
+**Ditado por voz.** No Chrome e no Edge, o botão de microfone ao lado de "Enviar" dita a pergunta em
+português. A transcrição é feita pelo reconhecimento de fala do próprio navegador (Web Speech API): o
+portal não grava nem recebe áudio, o texto vai aparecendo na caixa e nada é enviado sozinho, porque a
+pessoa revisa e envia como se tivesse digitado. Ao modelo chega só o texto. Na primeira vez o
+navegador pede permissão de microfone. Esc ou um novo toque no microfone param o ditado. No Firefox o
+botão não aparece, porque o navegador não oferece o recurso.
+
 ## Power BI
 
 O Nexo não incorpora relatório Power BI nesta versão. A página Power BI do portal, aberta a analista e
@@ -351,6 +358,9 @@ Esta seção cresce com o projeto. O que já está decidido para a v1:
   quem fez nem de quando; a auditoria dessas ações fica fora da v1.
 - **Power BI só documentado.** Nenhum relatório é incorporado e as variáveis `POWERBI_*` não são
   lidas pelo servidor. O embed executado fica para depois da v1.
+- **Ditado depende do serviço do navegador.** No Chrome e no Edge o áudio do ditado é transcrito nos
+  servidores do fabricante do navegador, e por isso o ditado precisa de internet e segue a política
+  de privacidade dele. O portal não toca no áudio. Quem não quiser esse caminho digita a pergunta.
 
 ## Licença
 

@@ -6,6 +6,7 @@ import { avisar } from '../comum/aviso.js';
 import { el, icone } from '../comum/dom.js';
 import { formatarData, moedaCompleta } from '../comum/formato.js';
 import { descrever, etiqueta } from '../comum/selo-base.js';
+import { IDIOMA, juntarTexto, mensagemDeErroDeVoz, reconhecimentoDisponivel, transcricaoDoEvento } from '../comum/voz.js';
 
 const LIMITE = 1000;
 const CONTADOR_A_PARTIR = 900;
@@ -39,6 +40,8 @@ const caixa = document.getElementById('agente-caixa');
 const form = document.getElementById('form-pergunta');
 const campo = document.getElementById('pergunta');
 const botao = document.getElementById('enviar');
+const botaoVoz = document.getElementById('falar');
+const dica = document.getElementById('caixa-dica');
 const contador = document.getElementById('caixa-contador');
 const irAoFim = document.getElementById('ir-ao-fim');
 const novaConversa = document.getElementById('nova-conversa');
@@ -340,6 +343,9 @@ function modoEmAndamento(ligado) {
   botao.classList.toggle('botao-secundario', ligado);
   botao.replaceChildren(icone(ligado ? 'parar' : 'enviar', 'icone-pequeno'), el('span', {}, ligado ? 'Parar' : 'Enviar'));
   botao.type = ligado ? 'button' : 'submit';
+  // Pergunta enviada com o ditado aberto: descarta o resto da fala, para ela não voltar à caixa limpa.
+  if (ligado) voz.ativo?.abort();
+  botaoVoz.disabled = ligado;
   atualizarBotao();
 }
 
@@ -486,6 +492,79 @@ campo.addEventListener('input', () => {
 
 for (const b of document.querySelectorAll('[data-exemplo]')) {
   b.addEventListener('click', () => perguntar(b.textContent.trim()));
+}
+
+// ---- Ditado por voz (README, "Ditado por voz") ----
+// O navegador transcreve e o texto cai na caixa. Nada é enviado sozinho: a pessoa revisa e envia.
+
+const DICA_PADRAO = dica.textContent;
+const Reconhecimento = reconhecimentoDisponivel(window);
+const voz = { ativo: null, base: '' };
+
+function marcarOuvindo(ouvindo) {
+  botaoVoz.setAttribute('aria-pressed', String(ouvindo));
+  botaoVoz.setAttribute('aria-label', ouvindo ? 'Parar o ditado' : 'Ditar a pergunta');
+  botaoVoz.title = ouvindo ? 'Parar o ditado' : 'Ditar a pergunta';
+  botaoVoz.classList.toggle('ouvindo', ouvindo);
+  dica.textContent = ouvindo ? 'Ouvindo… fale a pergunta. Esc ou o microfone param.' : DICA_PADRAO;
+}
+
+function pararDitado() {
+  voz.ativo?.stop();
+}
+
+function iniciarDitado() {
+  if (voz.ativo || estado.emAndamento || campo.disabled) return;
+  const r = new Reconhecimento();
+  r.lang = IDIOMA;
+  r.interimResults = true;
+  r.continuous = false;
+  r.maxAlternatives = 1;
+  voz.ativo = r;
+  voz.base = campo.value;
+  let erro = null;
+  r.addEventListener('result', (ev) => {
+    if (estado.emAndamento) return;
+    campo.value = juntarTexto(voz.base, transcricaoDoEvento(ev), LIMITE);
+    ajustarAltura();
+    atualizarContador();
+    atualizarBotao();
+  });
+  r.addEventListener('error', (ev) => {
+    erro = mensagemDeErroDeVoz(ev.error);
+  });
+  r.addEventListener('end', () => {
+    voz.ativo = null;
+    marcarOuvindo(false);
+    if (erro) {
+      avisar(erro, { tipo: 'erro' });
+      anunciar(erro);
+    } else if (campo.value.trim() && campo.value !== voz.base) {
+      anunciar('Pergunta ditada. Revise e envie.');
+    }
+    if (estado.emAndamento) return;
+    campo.focus();
+    campo.setSelectionRange(campo.value.length, campo.value.length);
+  });
+  try {
+    r.start();
+    marcarOuvindo(true);
+    anunciar('Ouvindo.');
+  } catch {
+    voz.ativo = null;
+    marcarOuvindo(false);
+  }
+}
+
+if (Reconhecimento) {
+  botaoVoz.hidden = false;
+  botaoVoz.addEventListener('click', () => (voz.ativo ? pararDitado() : iniciarDitado()));
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && voz.ativo) {
+      ev.preventDefault();
+      pararDitado();
+    }
+  });
 }
 
 // ---- Nova conversa ----
