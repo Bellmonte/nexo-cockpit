@@ -8,11 +8,13 @@ próprio ambiente. O diferencial está no assistente sobre os dados e no portal 
 Em painel puro, ferramentas como Metabase e Looker Studio já resolvem bem, e o Nexo não tenta
 competir nesse ponto.
 
+![O agente do Nexo respondendo uma pergunta com a consulta SQL usada](docs/img/agente.png)
+
 > **Dados 100% fictícios.** A base é um star schema comercial sintético, gerado pelo [gerador-de-dados](https://github.com/Bellmonte/gerador-de-dados). Nomes de cliente, produto e vendedor são sorteados e não têm relação com pessoa ou empresa real.
 
 ## Situação do projeto
 
-O portal está em construção. Hoje já funcionam a base analítica local, a carga atômica validada
+A versão 1 está completa e roda inteira na máquina local. Funcionam a base analítica local, a carga atômica validada
 contra o manifesto, o registro de cada carga, a entrada simulada com os usuários de demonstração, os
 três perfis com a autorização aplicada no servidor, o log de acesso e a moldura comum das telas
 (cabeçalho, menu, rodapé e o selo da base em uso). Os dois painéis também funcionam: a Visão geral
@@ -31,8 +33,9 @@ agente. A página Power BI, de analista e
 administrador, documenta os dois modos de incorporar um relatório e o que cada um exige do cliente,
 sem carregar relatório nem chamar a Microsoft. O agente sobre os dados responde em linguagem natural,
 com a consulta somente leitura, a resposta transmitida aos poucos, a consulta e as linhas recolhíveis
-e o voto útil ou não útil em cada resposta. A bateria de avaliação, o custo medido e o vídeo ainda
-estão em construção, e as seções correspondentes deste README estão marcadas assim.
+e o voto útil ou não útil em cada resposta. No Chrome e no Edge, a pergunta também
+pode ser ditada por voz. A bateria de avaliação do agente está pronta e em execução no plano gratuito
+do provedor, e o resultado dela entra neste README quando as três rodadas fecharem.
 
 ## Pré-requisitos
 
@@ -116,6 +119,8 @@ projeto ao estado de recém-clonado.
 | `npm run restaurar-demo` | volta os usuários de demonstração ao estado inicial, apaga quem foi criado pela administração, encerra as sessões abertas e apaga o log de acesso, as notificações e os feedbacks |
 | `npm run atualizar-snapshot -- --gerador <pasta>` | regera o snapshot com o gerador-de-dados (ver abaixo) |
 | `npm run copiar-recursos` | copia de novo as fontes, o sprite de ícones e o Chart.js das dependências para `publico/` (ver abaixo) |
+| `npm run estresse` | teste de estresse e varredura funcional com modelo falso, sem gastar cota do provedor; sai com erro se algum limite falhar (ver [docs/estresse.md](docs/estresse.md)) |
+| `npm run bateria` | bateria de avaliação do agente contra o provedor configurado (ver "Bateria de avaliação") |
 | `npm run medir` | mede as telas num Chrome já instalado: tempos em perfil de celular com rede lenta, axe-core, rolagem lateral e alvos de toque (ver [docs/desempenho.md](docs/desempenho.md)) |
 
 ### Usuários de demonstração
@@ -293,11 +298,26 @@ resto do portal funciona normalmente.
 | `LLM_MODELO` | nome do modelo, como o provedor o escreve |
 | `LLM_CHAVE` | a chave de quem roda o portal; só o servidor a usa, e ela nunca vai para o navegador, para o log nem para mensagem de erro |
 
-O caminho documentado é o GitHub Models, gratuito dentro dos limites dele, pelo mesmo modo compatível.
-O endereço da API, o nome dos modelos do catálogo, a permissão que o token do GitHub precisa ter e os
-limites de uso do plano gratuito ficam a conferir na documentação do GitHub Models antes de configurar.
-Qualquer outro provedor com API compatível, inclusive a própria OpenAI, entra trocando as três
-variáveis.
+O caminho documentado é o **Gemini, do Google, no plano gratuito**, pelo endereço compatível com a
+OpenAI que o próprio Google oferece. A chave sai em [aistudio.google.com/apikey](https://aistudio.google.com/apikey),
+com uma conta Google e sem cartão; sem ativar faturamento, ela nunca gera cobrança. O `.env` fica assim:
+
+```
+LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+LLM_MODELO=gemini-4-hydrogen
+LLM_CHAVE=<sua chave>
+```
+
+O modelo `gemini-4-hydrogen` foi escolhido porque, no plano gratuito, começa a responder em poucos
+segundos e chama ferramenta corretamente; outros modelos gratuitos do catálogo levaram de 16 a 90
+segundos só para começar, o que estoura o tempo do portal. O plano gratuito às vezes responde que o
+modelo está com muita demanda, e aí a tela oferece reenviar a pergunta. Os limites por minuto e por dia
+aparecem no AI Studio da conta de quem configura, e o Google pode usar o que é enviado no plano
+gratuito para melhorar o produto, o que aqui não expõe nada, porque a base é sintética.
+
+Qualquer outro provedor com API compatível com a OpenAI, como a própria OpenAI ou o Groq, entra
+trocando as três variáveis. O portal devolve ao provedor o campo `extra_content` de cada chamada de
+ferramenta, que é onde o Gemini manda a assinatura de raciocínio que ele exige no turno seguinte.
 
 **Travas da consulta.** A base analítica é aberta só para leitura, sem acesso a arquivo fora dela e
 com a configuração travada. Por cima disso, a ferramenta aceita uma instrução por chamada e só
@@ -331,18 +351,49 @@ O portal não faz nenhuma chamada à Microsoft, e o servidor ainda não lê essa
 
 ## Bateria de avaliação
 
-Em construção. Vinte perguntas com gabarito em SQL, rodadas contra o snapshot, com o resultado de
-cada rodada publicado aqui.
+A bateria mede o acerto do agente com 20 perguntas fixas contra o snapshot (5 de agregação, 4 com
+filtro, 3 de ranking, 3 temporais, 1 de junção, 2 de status e 2 fora do escopo), cada uma com gabarito
+em SQL escrito à parte e conferido no DuckDB, em [bateria/perguntas.json](bateria/perguntas.json). A
+correção reexecuta a última consulta do agente, lê o número em formato brasileiro no texto e classifica
+cada resposta como acerto, erro silencioso, recusa correta, recusa indevida, falha do agente ou
+inconclusivo, com tolerância de 0,5%. Antes do agente rodam duas linhas de base: o mesmo modelo
+respondendo sem acesso à base, e a cobertura dos painéis, que é quantas perguntas uma pessoa responde
+só olhando as telas.
+
+```bash
+npm run bateria                  # linha de base e três rodadas
+npm run bateria -- --retomar     # continua de onde parou
+npm run bateria -- --relatorio   # regera docs/bateria.md a partir do registro bruto
+```
+
+**Situação em 14-12-2026.** A cobertura dos painéis já está medida: eles respondem 11 das 18
+perguntas do escopo, e as outras 7 (contagem de vendas, ticket médio, unidades por linha, faixa de
+desconto, ranking de produto, crescimento entre anos e o cruzamento de linha com porte) só o agente
+alcança. As rodadas com o modelo ainda não terminaram, porque o plano gratuito do `gemini-4-hydrogen`
+permite 20 pedidos por dia e a bateria completa pede de 130 a 170. Ela grava o progresso pergunta a
+pergunta e respeita a cota, então fecha em alguns dias de execução, e por isso este README ainda não
+publica taxa de acerto. O relatório vivo está em [docs/bateria.md](docs/bateria.md). O critério de
+decisão está escrito desde antes da primeira rodada em [docs/definicao-de-pronto.md](docs/definicao-de-pronto.md):
+a consulta SQL livre fica se o acerto nas 18 perguntas do escopo for de pelo menos 75% nas três
+rodadas, com no máximo um erro silencioso por rodada.
 
 ## Custo
 
-Em construção. Rodar o portal não tem custo recorrente de infraestrutura, porque tudo roda na
-máquina local. O uso da API do provedor do agente é pago por consumo na conta de quem configura, e
-o custo medido de uma pergunta típica e de uma rodada da bateria entra aqui junto com o agente.
+**Zero.** Rodar o portal não tem custo recorrente de infraestrutura, porque tudo roda na máquina
+local, sem hospedagem, banco gerenciado nem serviço pago. O agente usa o plano gratuito do Gemini, sem
+faturamento ativado, então nem a bateria inteira gera cobrança; o limite é de uso, por minuto e por
+dia, e não de dinheiro. Quem trocar para um provedor pago passa a pagar o consumo da própria conta.
+O ditado por voz usa o reconhecimento do navegador e também não custa nada.
 
-## Vídeo de demonstração
+## Telas
 
-Em construção.
+Capturas do portal rodando em localhost, a 1440 por 900, com a base sintética.
+
+| Visão geral comercial | Vendedores e regiões |
+|---|---|
+| ![Visão geral comercial](docs/img/visao-geral.png) | ![Vendedores e regiões](docs/img/vendedores-e-regioes.png) |
+| **Agente sobre os dados** | **Monitoramento da base** |
+| ![Agente respondendo com a consulta SQL aberta](docs/img/agente.png) | ![Monitoramento da carga](docs/img/monitoramento.png) |
 
 ## Definição de pronto
 

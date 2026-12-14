@@ -141,8 +141,8 @@ locatário, de aplicativo, de workspace e de relatório é dado do ambiente do c
 
 Hoje a política de segurança de conteúdo do portal não aceita nenhuma origem de terceiro e bloqueia
 qualquer quadro incorporado (`frame-src 'none'`), e um teste automatizado confere isso na página Power
-BI. O embed executado mexe nessa política, e por isso ele passa antes pelo `tech-lead` e pelo
-`seguranca`. As mudanças previstas são:
+BI. O embed executado mexe nessa política, e por isso ele passa antes por revisão de arquitetura e
+de segurança. As mudanças previstas são:
 
 - abrir `frame-src` e `connect-src` só para as origens do Power BI e do login da Microsoft, a conferir
   na documentação da Microsoft, e só nas respostas da página Power BI se der para limitar assim;
