@@ -51,7 +51,12 @@ export async function executarAgente({ provedor, ferramentas, sistema, historico
     mensagens.push({
       role: 'assistant',
       content: texto || null,
-      tool_calls: chamadas.map((c) => ({ id: c.id, type: 'function', function: { name: c.nome, arguments: c.argumentos || '{}' } })),
+      tool_calls: chamadas.map((c) => ({
+        id: c.id,
+        type: 'function',
+        function: { name: c.nome, arguments: c.argumentos || '{}' },
+        ...(c.extra ? { extra_content: c.extra } : {}),
+      })),
     });
     for (const chamada of chamadas) {
       aoEvento('ferramenta', { nome: chamada.nome, etapa: ferramentas.etapa(chamada.nome) });

@@ -62,7 +62,7 @@ export async function subirProvedorFalso(roteiro = []) {
     if (passo.ferramenta) {
       const args = JSON.stringify(passo.argumentos ?? {});
       const meio = Math.floor(args.length / 2);
-      escrever(pedaco({ tool_calls: [{ index: 0, id: `chamada-${recebidos.length}`, type: 'function', function: { name: passo.ferramenta, arguments: args.slice(0, meio) } }] }));
+      escrever(pedaco({ tool_calls: [{ index: 0, id: `chamada-${recebidos.length}`, type: 'function', function: { name: passo.ferramenta, arguments: args.slice(0, meio) }, ...(passo.extra ? { extra_content: passo.extra } : {}) }] }));
       escrever(pedaco({ tool_calls: [{ index: 0, function: { arguments: args.slice(meio) } }] }));
     }
     escrever({ id: 'falso', object: 'chat.completion.chunk', created: 0, model: 'modelo-falso', choices: [], usage: { prompt_tokens: 100, completion_tokens: 10, total_tokens: 110 } });

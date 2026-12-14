@@ -44,12 +44,15 @@ export function classificarErro(erro, motivoDoCorte) {
 }
 
 // Junta os pedaços de chamada de ferramenta, que chegam por índice: o primeiro traz id e nome, os
-// seguintes, pedaços dos argumentos. Há provedor que manda tudo num pedaço só.
+// seguintes, pedaços dos argumentos. Há provedor que manda tudo num pedaço só. O campo extra_content
+// é guardado como veio e devolvido no turno seguinte: o Gemini põe ali a assinatura de raciocínio
+// (thought_signature) e recusa com 400 a chamada de ferramenta que volta sem ela.
 function acumularChamadas(acumuladas, pedacos) {
   for (const p of pedacos ?? []) {
     const i = Number.isInteger(p.index) ? p.index : acumuladas.length;
-    const atual = (acumuladas[i] ??= { id: null, nome: '', argumentos: '' });
+    const atual = (acumuladas[i] ??= { id: null, nome: '', argumentos: '', extra: null });
     if (p.id) atual.id = p.id;
+    if (p.extra_content && typeof p.extra_content === 'object') atual.extra = p.extra_content;
     if (p.function?.name) atual.nome += p.function.name;
     if (p.function?.arguments) atual.argumentos += p.function.arguments;
   }
@@ -131,7 +134,12 @@ export function criarProvedorCompativel(llm, { fetch, tempos = TEMPOS_DO_PROVEDO
       if (validas.length) {
         yield {
           tipo: 'ferramentas',
-          chamadas: validas.map((c, i) => ({ id: c.id ?? `chamada-${i + 1}`, nome: c.nome, argumentos: c.argumentos })),
+          chamadas: validas.map((c, i) => ({
+            id: c.id ?? `chamada-${i + 1}`,
+            nome: c.nome,
+            argumentos: c.argumentos,
+            ...(c.extra ? { extra: c.extra } : {}),
+          })),
         };
       }
     },
