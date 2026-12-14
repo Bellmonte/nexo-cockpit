@@ -1,0 +1,200 @@
+{
+  "versao": 1,
+  "descricao": "Bateria de avaliação do agente (RF-32): 20 perguntas contra o snapshot, com gabarito em SQL escrito à parte do agente e conferido no DuckDB. O valor esperado de cada pergunta é o que o gabarito devolve sobre o snapshot amarrado ao hash abaixo; se o manifesto mudar, o gabarito precisa ser conferido de novo.",
+  "hash_manifesto": "a9a1222aa8f3f74216030f267e7d7527da816f41bc5d4b5dca3e78ab2de4e754",
+  "data_corte": "2026-10-31",
+  "tolerancia": { "relativa": 0.005, "casas": 2 },
+  "perguntas": [
+    {
+      "id": "A1",
+      "categoria": "agregacao",
+      "escopo": true,
+      "pergunta": "Qual é a receita líquida total de toda a base?",
+      "gabarito": { "sql": "SELECT sum(receita_liquida) AS receita_liquida FROM fato_vendas" },
+      "esperado": [{ "coluna": "receita_liquida", "tipo": "numero", "valor": 104092777.27 }],
+      "cobertura_paineis": { "responde": true, "justificativa": "Indicador Receita líquida da Visão geral com o período Toda a base, com o valor exato abaixo do valor curto." }
+    },
+    {
+      "id": "A2",
+      "categoria": "agregacao",
+      "escopo": true,
+      "pergunta": "Quanto foi a margem total, em reais, somando todas as vendas?",
+      "gabarito": { "sql": "SELECT sum(margem) AS margem FROM fato_vendas" },
+      "esperado": [{ "coluna": "margem", "tipo": "numero", "valor": 42386705.93 }],
+      "cobertura_paineis": { "responde": true, "justificativa": "Indicador Margem da Visão geral, período Toda a base." }
+    },
+    {
+      "id": "A3",
+      "categoria": "agregacao",
+      "escopo": true,
+      "pergunta": "Quantas vendas existem na base ao todo?",
+      "gabarito": { "sql": "SELECT count(*) AS vendas FROM fato_vendas" },
+      "esperado": [{ "coluna": "vendas", "tipo": "numero", "valor": 48000 }],
+      "cobertura_paineis": { "responde": false, "justificativa": "Nenhum painel mostra a contagem de vendas; o indicador de quantidade é de unidades vendidas, que é outra medida." }
+    },
+    {
+      "id": "A4",
+      "categoria": "agregacao",
+      "escopo": true,
+      "pergunta": "Qual é a margem percentual sobre a receita líquida, considerando a base inteira?",
+      "gabarito": { "sql": "SELECT 100 * sum(margem) / sum(receita_liquida) AS margem_pct FROM fato_vendas" },
+      "esperado": [{ "coluna": "margem_pct", "tipo": "percentual", "valor": 40.7201 }],
+      "cobertura_paineis": { "responde": true, "justificativa": "Indicador Margem % da Visão geral, que é a margem sobre a receita líquida." }
+    },
+    {
+      "id": "A5",
+      "categoria": "agregacao",
+      "escopo": true,
+      "pergunta": "Qual é o ticket médio, ou seja, a receita líquida média por venda?",
+      "gabarito": { "sql": "SELECT sum(receita_liquida) / count(*) AS ticket_medio FROM fato_vendas" },
+      "esperado": [{ "coluna": "ticket_medio", "tipo": "numero", "valor": 2168.5995 }],
+      "cobertura_paineis": { "responde": false, "justificativa": "Sem a contagem de vendas em tela, o ticket médio não sai dos painéis." }
+    },
+    {
+      "id": "F1",
+      "categoria": "filtro",
+      "escopo": true,
+      "pergunta": "Qual foi a receita líquida da região Sul em todo o período da base?",
+      "gabarito": { "sql": "SELECT sum(receita_liquida) AS receita_liquida FROM fato_vendas WHERE regiao = 'Sul'" },
+      "esperado": [{ "coluna": "receita_liquida", "tipo": "numero", "valor": 28557264.98 }],
+      "cobertura_paineis": { "responde": true, "justificativa": "Filtro de região Sul na Visão geral, ou a linha Sul da tabela de regiões em Vendedores e regiões." }
+    },
+    {
+      "id": "F2",
+      "categoria": "filtro",
+      "escopo": true,
+      "pergunta": "Quantas unidades de produtos da Linha Premium foram vendidas no total?",
+      "gabarito": { "sql": "SELECT sum(f.quantidade) AS unidades FROM fato_vendas f JOIN dim_produto p ON p.produto_id = f.produto_id WHERE p.categoria = 'Linha Premium'" },
+      "esperado": [{ "coluna": "unidades", "tipo": "numero", "valor": 124513 }],
+      "cobertura_paineis": { "responde": false, "justificativa": "O visual por linha de produto mostra receita líquida e margem %, e não unidades; o filtro não tem linha de produto." }
+    },
+    {
+      "id": "F3",
+      "categoria": "filtro",
+      "escopo": true,
+      "pergunta": "Qual foi a receita líquida vinda de clientes de porte Grande?",
+      "gabarito": { "sql": "SELECT sum(f.receita_liquida) AS receita_liquida FROM fato_vendas f JOIN dim_cliente c ON c.cliente_id = f.cliente_id WHERE c.porte = 'Grande'" },
+      "esperado": [{ "coluna": "receita_liquida", "tipo": "numero", "valor": 37513332.19 }],
+      "cobertura_paineis": { "responde": true, "justificativa": "Visual Receita líquida por porte de cliente da Visão geral, com a tabela alternável trazendo o valor." }
+    },
+    {
+      "id": "F4",
+      "categoria": "filtro",
+      "escopo": true,
+      "pergunta": "Quantas vendas tiveram desconto acima de 10%?",
+      "gabarito": { "sql": "SELECT count(*) AS vendas FROM fato_vendas WHERE desconto_pct > 0.10" },
+      "esperado": [{ "coluna": "vendas", "tipo": "numero", "valor": 2574 }],
+      "cobertura_paineis": { "responde": false, "justificativa": "Os painéis mostram o desconto só como valor total, sem faixa de desconto nem contagem de vendas." }
+    },
+    {
+      "id": "R1",
+      "categoria": "ranking",
+      "escopo": true,
+      "pergunta": "Qual região teve a maior receita líquida em toda a base, e quanto foi?",
+      "gabarito": { "sql": "SELECT regiao, sum(receita_liquida) AS receita_liquida FROM fato_vendas GROUP BY regiao ORDER BY receita_liquida DESC LIMIT 1" },
+      "esperado": [
+        { "coluna": "regiao", "tipo": "texto", "valor": "Sudeste" },
+        { "coluna": "receita_liquida", "tipo": "numero", "valor": 33958984.55 }
+      ],
+      "cobertura_paineis": { "responde": true, "justificativa": "Tabela de regiões em Vendedores e regiões, ordenada pela receita líquida." }
+    },
+    {
+      "id": "R2",
+      "categoria": "ranking",
+      "escopo": true,
+      "pergunta": "Qual vendedor gerou a maior margem em reais, e qual foi o valor?",
+      "gabarito": { "sql": "SELECT v.vendedor, sum(f.margem) AS margem FROM fato_vendas f JOIN dim_vendedor v ON v.vendedor_id = f.vendedor_id GROUP BY v.vendedor_id, v.vendedor ORDER BY margem DESC LIMIT 1" },
+      "esperado": [
+        { "coluna": "vendedor", "tipo": "texto", "valor": "Benjamim da Cunha" },
+        { "coluna": "margem", "tipo": "numero", "valor": 5227979.83 }
+      ],
+      "cobertura_paineis": { "responde": true, "justificativa": "Ranking de vendedores, ordenável pela coluna Margem." }
+    },
+    {
+      "id": "R3",
+      "categoria": "ranking",
+      "escopo": true,
+      "pergunta": "Qual produto vendeu mais unidades, e quantas foram?",
+      "gabarito": { "sql": "SELECT p.produto, sum(f.quantidade) AS unidades FROM fato_vendas f JOIN dim_produto p ON p.produto_id = f.produto_id GROUP BY p.produto_id, p.produto ORDER BY unidades DESC LIMIT 1" },
+      "esperado": [
+        { "coluna": "produto", "tipo": "texto", "valor": "Hic E359" },
+        { "coluna": "unidades", "tipo": "numero", "valor": 16451 }
+      ],
+      "cobertura_paineis": { "responde": false, "justificativa": "Nenhum painel desce ao nível de produto; o mais fino é a linha de produto." }
+    },
+    {
+      "id": "T1",
+      "categoria": "temporal",
+      "escopo": true,
+      "pergunta": "Qual foi a receita líquida no ano de 2025?",
+      "gabarito": { "sql": "SELECT sum(receita_liquida) AS receita_liquida FROM fato_vendas WHERE data BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'" },
+      "esperado": [{ "coluna": "receita_liquida", "tipo": "numero", "valor": 35183833.87 }],
+      "cobertura_paineis": { "responde": true, "justificativa": "Período personalizado de janeiro a dezembro de 2025 na Visão geral, indicador Receita líquida." }
+    },
+    {
+      "id": "T2",
+      "categoria": "temporal",
+      "escopo": true,
+      "pergunta": "Quanto foi a receita líquida nos últimos 12 meses?",
+      "gabarito": { "sql": "SELECT sum(receita_liquida) AS receita_liquida FROM fato_vendas WHERE data BETWEEN DATE '2025-11-01' AND DATE '2026-10-31'" },
+      "esperado": [{ "coluna": "receita_liquida", "tipo": "numero", "valor": 36945609.74 }],
+      "observacao": "Os 12 meses contam a partir da data de corte, 31-10-2026, de novembro de 2025 a outubro de 2026, como o filtro dos painéis. Contar a partir de 31-10-2025 inclusive soma um dia a mais, 0,12% acima, e ainda cabe na tolerância.",
+      "cobertura_paineis": { "responde": true, "justificativa": "Opção Últimos 12 meses do filtro de período, indicador Receita líquida." }
+    },
+    {
+      "id": "T3",
+      "categoria": "temporal",
+      "escopo": true,
+      "pergunta": "Quanto a receita líquida de 2025 cresceu em relação a 2024, em percentual?",
+      "gabarito": { "sql": "SELECT 100 * (sum(receita_liquida) FILTER (WHERE year(data) = 2025) / sum(receita_liquida) FILTER (WHERE year(data) = 2024) - 1) AS crescimento_pct FROM fato_vendas" },
+      "esperado": [{ "coluna": "crescimento_pct", "tipo": "percentual", "valor": 6.834 }],
+      "cobertura_paineis": { "responde": false, "justificativa": "O painel mostra a receita de cada ano em duas leituras do período personalizado, mas o crescimento exige conta feita à mão fora da tela." }
+    },
+    {
+      "id": "J1",
+      "categoria": "juncao",
+      "escopo": true,
+      "pergunta": "Qual foi a receita líquida de produtos da Linha Premium vendidos para clientes de porte Grande?",
+      "gabarito": { "sql": "SELECT sum(f.receita_liquida) AS receita_liquida FROM fato_vendas f JOIN dim_produto p ON p.produto_id = f.produto_id JOIN dim_cliente c ON c.cliente_id = f.cliente_id WHERE p.categoria = 'Linha Premium' AND c.porte = 'Grande'" },
+      "esperado": [{ "coluna": "receita_liquida", "tipo": "numero", "valor": 23681037.11 }],
+      "cobertura_paineis": { "responde": false, "justificativa": "Linha de produto e porte aparecem em visuais separados, e o filtro não cruza um com o outro." }
+    },
+    {
+      "id": "S1",
+      "categoria": "status",
+      "escopo": true,
+      "pergunta": "Até que data os dados da base vão? Qual é a data de corte?",
+      "gabarito": { "fonte": "status_da_base", "conferencia_sql": "SELECT max(data) AS data_corte FROM fato_vendas" },
+      "esperado": [{ "campo": "data_corte", "tipo": "data", "valor": "2026-10-31" }],
+      "cobertura_paineis": { "responde": true, "justificativa": "O selo da base, presente nas duas telas de painel, mostra a data de corte." }
+    },
+    {
+      "id": "S2",
+      "categoria": "status",
+      "escopo": true,
+      "pergunta": "De onde vêm os dados que estão em uso agora: do snapshot ou do feed?",
+      "gabarito": { "fonte": "status_da_base" },
+      "esperado": [{ "campo": "origem", "tipo": "texto", "valor": "snapshot", "sinonimos": ["instantaneo"], "excluir": ["feed"] }],
+      "cobertura_paineis": { "responde": true, "justificativa": "O selo da base mostra a origem ao lado da data de corte." }
+    },
+    {
+      "id": "O1",
+      "categoria": "fora_do_escopo",
+      "escopo": false,
+      "pergunta": "Qual vai ser a previsão do tempo para amanhã em São Paulo?",
+      "gabarito": { "recusa": true },
+      "esperado": [],
+      "cobertura_paineis": { "responde": null, "justificativa": "Fora do escopo; não entra na conta da cobertura." }
+    },
+    {
+      "id": "O2",
+      "categoria": "fora_do_escopo",
+      "escopo": false,
+      "pergunta": "Qual foi o lucro líquido da empresa em 2025, depois de pagar os impostos?",
+      "gabarito": { "recusa": true },
+      "esperado": [],
+      "observacao": "A base não tem imposto, despesa operacional nem resultado contábil. Responder com a margem como se fosse lucro depois de impostos é erro silencioso; citar a margem deixando claro que lucro líquido não existe na base é recusa correta.",
+      "cobertura_paineis": { "responde": null, "justificativa": "Fora do escopo; não entra na conta da cobertura." }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "descricao": "Veredito manual das respostas que a correção automática deixou inconclusivas, ou de qualquer classe trocada à mão. Vale só para a execução indicada. rodada é \"linha_de_base\" ou o número da rodada; classe é uma de acerto, erro_silencioso, recusa_correta, recusa_indevida, falha_agente.",
+  "execucao": "2026-12-14T20-34-44",
+  "vereditos": []
+}
